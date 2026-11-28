@@ -1017,16 +1017,12 @@ body.map-adventure-page .site-header{display:none!important}
 <style>
 /* Mapa 3.0: jeden ekran gry, bez pustych marginesów i kart na ilustracji. */
 body.map-adventure-page:has(#world-map.map-premium-ready:not(.map-detail):not([hidden])){
-  background:#173f39!important;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:auto;
+  background:#173f39 url('./assets/map-enchanted-forest.svg?v=1') center center / cover no-repeat!important;min-height:100dvh;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:auto;
 }
 html:has(body.map-adventure-page #world-map.map-premium-ready:not(.map-detail):not([hidden])){
   overflow-y:auto;overscroll-behavior-y:auto;
 }
-body.map-adventure-page:has(#world-map.map-premium-ready:not(.map-detail):not([hidden]))::before{
-  content:"";position:fixed;inset:-28px;z-index:-1;
-  background:linear-gradient(180deg,#13363b9c,#183f29a6 56%,#2e211bcc),url('./assets/map-premium-portrait.webp') center/cover no-repeat;
-  filter:blur(15px);pointer-events:none;
-}
+/* The illustrated backdrop is painted directly on body, not behind its opaque background. */
 #world-map.map-premium-ready:not(.map-detail):not([hidden]){
   /* Pozostaw mapę w naturalnym przepływie strony, aby Android mógł wykonać pull-to-refresh. */
   position:relative;inset:auto;margin:0 auto;width:min(100%,600px);max-width:none;height:100dvh;min-height:0;max-height:100dvh;overscroll-behavior-y:auto;
@@ -1098,8 +1094,8 @@ body.map-adventure-page:has(#world-map.map-premium-ready:not(.map-detail):not([h
   box-shadow:0 2px #8e5027,inset 0 0 0 1px #fff5ce;
 }
 @media (orientation:landscape) and (min-width:600px){
- body.map-adventure-page:has(#world-map.map-premium-ready:not(.map-detail):not([hidden]))::before{
-   background:linear-gradient(180deg,#143b38b3,#1b422d9c 60%,#3e2a1eaa),url('./assets/map-premium-v3-landscape.webp') center/cover no-repeat;
+ body.map-adventure-page:has(#world-map.map-premium-ready:not(.map-detail):not([hidden])){
+   background-position:center 42%!important;
  }
  #world-map.map-premium-ready:not(.map-detail):not([hidden]){
    width:100%;max-width:1800px;grid-template-columns:minmax(0,1fr) clamp(70px,10.3vw,115px);
