@@ -2,10 +2,8 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#103b32">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="description" content="Pikseluj — wybierz krainę, odkrywaj obrazki i twórz własne pikselowe przygody.">
 <title>Pikseluj — Piksele do rysowania w zeszycie</title>
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1298,38 +1296,6 @@ html:has(body.map-adventure-page #world-map.map-premium-ready:not(.map-detail):n
 /* Home uses an explicit pull-to-refresh gesture; suppress duplicate native refresh there only. */
 html:has(#gallery:not([hidden]):not(.adventure-explore)),
 body:has(#gallery:not([hidden]):not(.adventure-explore)){overscroll-behavior-y:contain}
-</style>
-<style id="fullscreen-safe-area">
-/* Fill the camera-cutout region with the screen background where Android allows it.
-   Keep the interactive game area inside the reported safe insets. */
-@media screen {
-  :root{
-    --piksel-safe-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
-  }
-  body{
-    padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px)
-      env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
-    min-height:100dvh;
-  }
-  #world-map.map-premium-ready:not(.map-detail):not([hidden]){
-    height:var(--piksel-safe-height);max-height:var(--piksel-safe-height);
-    padding-bottom:6px;
-  }
-  #gallery:has(.reference-stage.loaded){min-height:var(--piksel-safe-height)}
-  @media (orientation:portrait){
-    #gallery:not([hidden]):not(.adventure-explore):has(.reference-stage.loaded),
-    #gallery:not([hidden]):not(.adventure-explore)>.reference-stage.loaded{
-      height:var(--piksel-safe-height);max-height:var(--piksel-safe-height);min-height:0;
-      width:100%;max-width:100%;
-    }
-    #gallery:not([hidden]):not(.adventure-explore) .reference-stage .reference-canvas{
-      inset:0;width:100%;height:100%;aspect-ratio:auto;transform:none;
-    }
-  }
-  @media (orientation:landscape) and (min-width:600px){
-    #world-map.map-premium-ready:not(.map-detail):not([hidden]){padding-bottom:3px}
-  }
-}
 </style>
 </head>
 <body>
@@ -6329,31 +6295,6 @@ route();
   }, {passive:true});
 })();
 
-// Android PWA: activate immersive fullscreen on the first normal in-app navigation
-// while an older installed WebAPK still uses standalone mode.
-(() => {
-  const root = document.documentElement;
-  const android = /Android/i.test(navigator.userAgent);
-  const installed = matchMedia('(display-mode: standalone)').matches ||
-    matchMedia('(display-mode: fullscreen)').matches ||
-    matchMedia('(display-mode: minimal-ui)').matches ||
-    document.referrer.startsWith('android-app://');
-  if (!android || !installed || !document.fullscreenEnabled ||
-      typeof root.requestFullscreen !== 'function' ||
-      matchMedia('(display-mode: fullscreen)').matches) return;
-  function enterImmersive(event) {
-    if (!event.isTrusted || event.defaultPrevented || !(event.target instanceof Element)) return;
-    const link = event.target.closest('a[href^="#"]');
-    if (!link || link.hasAttribute('download') || link.target === '_blank' ||
-        link.closest('[contenteditable], [role="dialog"]')) return;
-    document.removeEventListener('click', enterImmersive, true);
-    if (document.fullscreenElement) return;
-    try {
-      root.requestFullscreen({navigationUI:'hide'}).catch(() => {});
-    } catch (_) { /* Keep normal navigation available on unsupported devices. */ }
-  }
-  document.addEventListener('click', enterImmersive, true);
-})();
 </script>
 </body>
 </html>
