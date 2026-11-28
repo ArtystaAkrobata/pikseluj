@@ -1294,6 +1294,11 @@ html:has(body.map-adventure-page #world-map.map-premium-ready:not(.map-detail):n
 <style>
 #hero-screen .master-hero-choice:disabled .hero-portrait{filter:grayscale(1) opacity(.78)}
 </style>
+<style>
+/* Home uses an explicit pull-to-refresh gesture; suppress duplicate native refresh there only. */
+html:has(#gallery:not([hidden]):not(.adventure-explore)),
+body:has(#gallery:not([hidden]):not(.adventure-explore)){overscroll-behavior-y:contain}
+</style>
 </head>
 <body>
 <header class="site-header" id="galeria">
@@ -6243,6 +6248,54 @@ achievementSyncProjects();
 void achievementImportPhotos();
 initialAppHistory();
 route();
+
+// Pull-to-refresh on the home screen also works without browser chrome.
+(() => {
+  const home = $('gallery');
+  const root = document.documentElement;
+  let gesture = null, reloading = false;
+  const isHome = () => view === 'gallery' && !home.hidden &&
+    !home.classList.contains('adventure-explore');
+  const atTop = () => Math.max(window.scrollY || 0, root.scrollTop || 0) <= 2;
+  const hint = document.createElement('div');
+  hint.setAttribute('role','status');
+  hint.setAttribute('aria-live','polite');
+  hint.style.cssText = 'position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:10001;padding:8px 15px;border:2px solid #ba8c4c;border-radius:20px;background:#fff0bf;color:#55331d;font-weight:800;font-size:13px;box-shadow:0 3px 12px #142c2680;pointer-events:none;white-space:nowrap';
+  hint.hidden = true;
+  document.body.append(hint);
+  const clear = () => { gesture = null; hint.hidden = true; };
+  document.addEventListener('touchstart', event => {
+    clear();
+    if (reloading || !isHome() || !atTop() || event.touches.length !== 1) return;
+    if (!(event.target instanceof Element) || !home.contains(event.target) ||
+        event.target.closest('input,textarea,select,[contenteditable],dialog,[role="dialog"]')) return;
+    const t = event.touches[0];
+    if (t.clientY > Math.min(250, innerHeight * .55)) return;
+    gesture = { x:t.clientX,y:t.clientY,id:t.identifier,dy:0 };
+  }, {passive:true});
+  document.addEventListener('touchmove', event => {
+    if (!gesture) return;
+    if (event.touches.length !== 1 || !isHome() || !atTop()) { clear(); return; }
+    const t = event.touches[0], dx = Math.abs(t.clientX - gesture.x), dy = t.clientY - gesture.y;
+    if (t.identifier !== gesture.id || dy < -12 || (dx > 28 && dx > dy * .6)) { clear(); return; }
+    gesture.dy = dy;
+    if (dy >= 35) {
+      hint.textContent = dy >= 100 ? 'Puść, aby odświeżyć' : '↓ Przeciągnij, aby odświeżyć';
+      hint.hidden = false;
+    } else hint.hidden = true;
+  }, {passive:true});
+  document.addEventListener('touchcancel', clear, {passive:true});
+  document.addEventListener('touchend', event => {
+    if (!gesture) return;
+    const refresh = gesture.dy >= 100 && event.touches.length === 0 && isHome() && atTop();
+    clear();
+    if (!refresh || reloading) return;
+    reloading = true;
+    hint.textContent = 'Odświeżanie…';
+    hint.hidden = false;
+    window.location.reload();
+  }, {passive:true});
+})();
 
 // Android PWA: activate immersive fullscreen on the first normal in-app navigation
 // while an older installed WebAPK still uses standalone mode.
