@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#103b32">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -1298,6 +1298,38 @@ html:has(body.map-adventure-page #world-map.map-premium-ready:not(.map-detail):n
 /* Home uses an explicit pull-to-refresh gesture; suppress duplicate native refresh there only. */
 html:has(#gallery:not([hidden]):not(.adventure-explore)),
 body:has(#gallery:not([hidden]):not(.adventure-explore)){overscroll-behavior-y:contain}
+</style>
+<style id="fullscreen-safe-area">
+/* Fill the camera-cutout region with the screen background where Android allows it.
+   Keep the interactive game area inside the reported safe insets. */
+@media screen {
+  :root{
+    --piksel-safe-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  }
+  body{
+    padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px)
+      env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+    min-height:100dvh;
+  }
+  #world-map.map-premium-ready:not(.map-detail):not([hidden]){
+    height:var(--piksel-safe-height);max-height:var(--piksel-safe-height);
+    padding-bottom:6px;
+  }
+  #gallery:has(.reference-stage.loaded){min-height:var(--piksel-safe-height)}
+  @media (orientation:portrait){
+    #gallery:not([hidden]):not(.adventure-explore):has(.reference-stage.loaded),
+    #gallery:not([hidden]):not(.adventure-explore)>.reference-stage.loaded{
+      height:var(--piksel-safe-height);max-height:var(--piksel-safe-height);min-height:0;
+      width:100%;max-width:100%;
+    }
+    #gallery:not([hidden]):not(.adventure-explore) .reference-stage .reference-canvas{
+      inset:0;width:100%;height:100%;aspect-ratio:auto;transform:none;
+    }
+  }
+  @media (orientation:landscape) and (min-width:600px){
+    #world-map.map-premium-ready:not(.map-detail):not([hidden]){padding-bottom:3px}
+  }
+}
 </style>
 </head>
 <body>
