@@ -3667,6 +3667,15 @@ const patterns = [
   ` },
 ].map(readPattern);
 
+// Finał kampanii ma własny identyfikator, ale dokładnie ten sam oryginalny wzór co króliczek ekspert.
+const legendaryBunny = readPattern({
+  id:'legendarny-kroliczek',name:'Legendarny króliczek',group:'bonus',bg:'#f3e7fb',revision:1,
+  art:MagicApprovedBunnies.render('expert').join('\n')
+});
+function campaignPatternById(id){
+  return id===legendaryBunny.id?legendaryBunny:patterns.find(p=>p.id===id);
+}
+
 const mystery = readPattern({ id:'zagadka-1', name:'Pingwin w szaliku', art:`
     .............
     ....kkkkk....
@@ -4138,7 +4147,7 @@ function renderReaderColorCounts(){
 function openPattern(pattern) {
   activePattern = pattern;
   resetPrintPanel();
-  $('back').href = campaignReaderContext() ? history.state.pikselujFromHash : history.state?.pikselujFromAlbum ? '#album' : history.state?.pikselujFromGallery ? '#galeria' : pattern.own ? '#moje' : '#galeria';
+  $('back').href = pattern.id===legendaryBunny.id?'#mapa/bonus':campaignReaderContext() ? history.state.pikselujFromHash : history.state?.pikselujFromAlbum ? '#album' : history.state?.pikselujFromGallery ? '#galeria' : pattern.own ? '#moje' : '#galeria';
   $('reader-edit').href = pattern.own ? '#kreator/' + pattern.id : '#moje';
   $('pattern-size').textContent = sizeText(pattern);
   $('pattern-paper').textContent = '📄 '+patternPaperInfo(pattern)+' · kratka 5 mm';
@@ -5215,7 +5224,7 @@ function writeJourney() {
 }
 function findJournalPattern(id) {
   if (id === mystery.id) return mysteryRevealed ? mystery : null;
-  const gallery = patterns.find(p => p.id === id);
+  const gallery = id===legendaryBunny.id?(readCampaign().bonus.locked?null:legendaryBunny):patterns.find(p => p.id === id);
   if (gallery) return gallery;
   const project = studio.projects.find(p => p.id === id);
   return project ? projectPattern(project) : null;
@@ -5260,7 +5269,7 @@ function syncFinishStrip() {
   const proof=campaignPattern&&achievementState.campaignPhotos.includes(activePattern.id);
   const required=campaignPattern&&!proof&&campaignPhotoTarget()===activePattern.id;
   const mapReader=campaignReaderContext();
-  $('finish-photo-gallery').hidden=mapReader&&campaignPattern;
+  $('finish-photo-gallery').hidden=(mapReader&&campaignPattern)||activePattern.id===legendaryBunny.id;
   $('finish-photo-gallery').disabled = !PikselujPhotos.supported() || albumPhotoLoading;
   const next=$('reader-campaign-next');next.hidden=!campaignPattern||!proof;
   if(campaignPattern&&proof){
@@ -5663,8 +5672,8 @@ syncMapPremiumArtwork();
 // Kolejność i pięć miejsc na ręcznie zatwierdzone wzory. Galeria nie jest ograniczana.
 const campaignOrder=['sport','smaki','bohaterowie','fantazja','zwierzeta'];
 const CAMPAIGN_SIZE=5;
-// Oddzielny identyfikator rysunku finałowego zostanie nadany po jego zatwierdzeniu.
-const campaignBonusPatternId=null;
+// Rysunek finałowy ze Skrzyni mistrzów.
+const campaignBonusPatternId='legendarny-kroliczek';
 const campaignPatternIds={
   sport:['gokart-mario','puchar','puchar-swiata','koszykowka','koszulka-ronaldo'],
   smaki:["truskawka","awokado","wisnie","piksel-lody","lody-na-patyku"],
@@ -5725,7 +5734,7 @@ function campaignStageAvailable(state,i){
 }
 function campaignStageLink(state,i){
   const id=state.ids[i];
-  return id&&campaignStageAvailable(state,i)&&patterns.some(p=>p.id===id)?'#wzor/'+id:null;
+  return id&&campaignStageAvailable(state,i)&&campaignPatternById(id)?'#wzor/'+id:null;
 }
 function campaignPhotoTarget(campaign=readCampaign()){
   if(campaign.landsFinished)return campaign.bonus.complete?null:campaign.bonus.ids[0];
@@ -5851,7 +5860,7 @@ function renderWorldMap(id=''){
     renderCampaignFields(campaign);
   }else{
     for(let i=0;i<state.ids.length;i++){
-      const p=patterns.find(p=>p.id===state.ids[i]);
+      const p=campaignPatternById(state.ids[i]);
       const available=campaignStageAvailable(state,i);
       const href=campaignStageLink(state,i);
       const link=el(href?'a':'div','map-pattern campaign-stage');
@@ -5901,14 +5910,17 @@ function showScreen(next) {
 }
 function route() {
   lastRoutedIndex=navState()?.pikselujIndex??0;
-  const hash = location.hash;
+  let hash = location.hash;
+  if(hash==='#wzor/'+legendaryBunny.id&&readCampaign().bonus.locked){
+    hash='#mapa';history.replaceState(navState()||history.state,'',hash);
+  }
   lastRoutedHash=hash;
   if (!hash || hash === '#galeria') syncGalleryMode();
   const projectId = hash.startsWith('#wzor/') ? hash.slice(6) : '';
   const editId = hash.startsWith('#kreator/') ? hash.slice(9) : '';
   const project = studio.projects.find(p => p.id === projectId);
   const editing = studio.projects.some(p => p.id === editId);
-  const target = hash === '#zagadka' ? mystery : patterns.find(item => item.id === projectId) || (project && projectPattern(project));
+  const target = hash === '#zagadka' ? mystery : campaignPatternById(projectId) || (project && projectPattern(project));
   if (target) {
     if (view === 'reader' && target.id === activePattern?.id && target.revision === activePattern.revision) {
       syncPrintPanelState();
