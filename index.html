@@ -1297,6 +1297,24 @@ html:has(body.map-adventure-page #world-map.map-premium-ready:not(.map-detail):n
 html:has(#gallery:not([hidden]):not(.adventure-explore)),
 body:has(#gallery:not([hidden]):not(.adventure-explore)){overscroll-behavior-y:contain}
 </style>
+<style id="home-standalone-fit">
+/* Keep the home artwork and its hit regions in the visible portrait viewport. */
+@media screen and (orientation:portrait){
+  body.reference-ready:has(#gallery:not([hidden]):not(.adventure-explore) .reference-stage.loaded),
+  #gallery:not([hidden]):not(.adventure-explore):has(.reference-stage.loaded),
+  #gallery:not([hidden]):not(.adventure-explore)>.reference-stage.loaded{
+    height:min(100dvh,var(--home-visible-height,100dvh));
+    max-height:min(100dvh,var(--home-visible-height,100dvh));
+    min-height:0;
+  }
+  #gallery:not([hidden]):not(.adventure-explore)>.reference-stage.loaded{
+    width:100%;max-width:100%;
+  }
+  #gallery:not([hidden]):not(.adventure-explore) .reference-stage .reference-canvas{
+    inset:0;width:100%;height:100%;aspect-ratio:auto;transform:none;
+  }
+}
+</style>
 </head>
 <body>
 <header class="site-header" id="galeria">
@@ -6246,6 +6264,21 @@ achievementSyncProjects();
 void achievementImportPhotos();
 initialAppHistory();
 route();
+
+// Use the measured visible viewport, not a stale fullscreen height after rotation.
+(() => {
+  const update = () => {
+    const vv = window.visualViewport;
+    if(vv && Math.abs(vv.scale - 1) > .02) return;
+    const h = Math.floor(Math.min(window.innerHeight, vv?.height || window.innerHeight));
+    if(h > 0) document.documentElement.style.setProperty('--home-visible-height', h + 'px');
+  };
+  window.addEventListener('resize', update, {passive:true});
+  window.addEventListener('pageshow', update);
+  window.visualViewport?.addEventListener('resize', update, {passive:true});
+  document.addEventListener('visibilitychange', () => {if(!document.hidden) update();});
+  update();
+})();
 
 // Pull-to-refresh on the home screen also works without browser chrome.
 (() => {
