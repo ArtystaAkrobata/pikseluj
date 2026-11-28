@@ -1307,21 +1307,37 @@ body.reference-ready:has(#gallery:not([hidden]):not(.adventure-explore) .referen
   }
 }
 </style>
-<style id="home-standalone-fit">
-/* Keep the home artwork and its hit regions in the visible portrait viewport. */
+<style id="standalone-viewport-fit">
+/* One viewport sizing rule for the two fixed-height adventure screens.
+   Other pages remain naturally scrollable. No fullscreen or cutout changes. */
+:root{--app-fit-height:min(100dvh,var(--app-visible-height,100dvh))}
 @media screen and (orientation:portrait){
   body.reference-ready:has(#gallery:not([hidden]):not(.adventure-explore) .reference-stage.loaded),
   #gallery:not([hidden]):not(.adventure-explore):has(.reference-stage.loaded),
   #gallery:not([hidden]):not(.adventure-explore)>.reference-stage.loaded{
-    height:min(100dvh,var(--home-visible-height,100dvh));
-    max-height:min(100dvh,var(--home-visible-height,100dvh));
-    min-height:0;
+    height:var(--app-fit-height);max-height:var(--app-fit-height);min-height:0;
   }
   #gallery:not([hidden]):not(.adventure-explore)>.reference-stage.loaded{
     width:100%;max-width:100%;
   }
   #gallery:not([hidden]):not(.adventure-explore) .reference-stage .reference-canvas{
     inset:0;width:100%;height:100%;aspect-ratio:auto;transform:none;
+  }
+}
+@media screen{
+  body.map-adventure-page:has(#world-map.map-premium-ready:not(.map-detail):not([hidden])){
+    min-height:var(--app-fit-height);
+  }
+  #world-map.map-premium-ready:not(.map-detail):not([hidden]){
+    height:var(--app-fit-height);max-height:var(--app-fit-height);min-height:0;
+    grid-template-rows:auto minmax(0,1fr) auto;
+  }
+  #world-map.map-premium-ready:not(.map-detail) .studio-panel{min-height:0}
+  #world-map.map-premium-ready:not(.map-detail) .map-nav{min-height:0;align-self:stretch}
+}
+@media screen and (orientation:landscape) and (min-width:600px){
+  #world-map.map-premium-ready:not(.map-detail):not([hidden]){
+    grid-template-rows:minmax(0,1fr);
   }
 }
 </style>
@@ -6275,19 +6291,22 @@ void achievementImportPhotos();
 initialAppHistory();
 route();
 
-// Use the measured visible viewport, not a stale fullscreen height after rotation.
+// Synchronize the fixed-height screens to the visible standalone viewport.
 (() => {
   const update = () => {
     const vv = window.visualViewport;
     if(vv && Math.abs(vv.scale - 1) > .02) return;
     const h = Math.floor(Math.min(window.innerHeight, vv?.height || window.innerHeight));
-    if(h > 0) document.documentElement.style.setProperty('--home-visible-height', h + 'px');
+    if(h > 0) document.documentElement.style.setProperty('--app-visible-height', h + 'px');
   };
-  window.addEventListener('resize', update, {passive:true});
-  window.addEventListener('pageshow', update);
-  window.visualViewport?.addEventListener('resize', update, {passive:true});
-  document.addEventListener('visibilitychange', () => {if(!document.hidden) update();});
-  update();
+  const settle = () => {update(); requestAnimationFrame(update);};
+  window.addEventListener('resize', settle, {passive:true});
+  window.addEventListener('pageshow', settle);
+  window.addEventListener('hashchange', settle);
+  window.addEventListener('popstate', settle);
+  window.visualViewport?.addEventListener('resize', settle, {passive:true});
+  document.addEventListener('visibilitychange', () => {if(!document.hidden) settle();});
+  settle();
 })();
 
 
