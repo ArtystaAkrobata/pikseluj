@@ -6243,6 +6243,32 @@ achievementSyncProjects();
 void achievementImportPhotos();
 initialAppHistory();
 route();
+
+// Android PWA: activate immersive fullscreen on the first normal in-app navigation
+// while an older installed WebAPK still uses standalone mode.
+(() => {
+  const root = document.documentElement;
+  const android = /Android/i.test(navigator.userAgent);
+  const installed = matchMedia('(display-mode: standalone)').matches ||
+    matchMedia('(display-mode: fullscreen)').matches ||
+    matchMedia('(display-mode: minimal-ui)').matches ||
+    document.referrer.startsWith('android-app://');
+  if (!android || !installed || !document.fullscreenEnabled ||
+      typeof root.requestFullscreen !== 'function' ||
+      matchMedia('(display-mode: fullscreen)').matches) return;
+  function enterImmersive(event) {
+    if (!event.isTrusted || event.defaultPrevented || !(event.target instanceof Element)) return;
+    const link = event.target.closest('a[href^="#"]');
+    if (!link || link.hasAttribute('download') || link.target === '_blank' ||
+        link.closest('[contenteditable], [role="dialog"]')) return;
+    document.removeEventListener('click', enterImmersive, true);
+    if (document.fullscreenElement) return;
+    try {
+      root.requestFullscreen({navigationUI:'hide'}).catch(() => {});
+    } catch (_) { /* Keep normal navigation available on unsupported devices. */ }
+  }
+  document.addEventListener('click', enterImmersive, true);
+})();
 </script>
 </body>
 </html>
