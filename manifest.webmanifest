@@ -6,9 +6,9 @@
   "description": "Wybieraj krainy, rysuj piksele i twórz własne obrazki.",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
-  "theme_color": "#55bcf5",
-  "background_color": "#d8f6bc",
+  "display": "fullscreen",
+  "theme_color": "#103b32",
+  "background_color": "#103b32",
   "icons": [
     {
       "src": "assets/pikseluj-192.png?v=p01",
