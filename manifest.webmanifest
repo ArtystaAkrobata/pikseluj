@@ -6,7 +6,7 @@
   "description": "Wybieraj krainy, rysuj piksele i twórz własne obrazki.",
   "start_url": "./",
   "scope": "./",
-  "display": "fullscreen",
+  "display": "standalone",
   "theme_color": "#103b32",
   "background_color": "#103b32",
   "icons": [
