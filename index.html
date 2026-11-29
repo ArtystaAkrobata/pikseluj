@@ -2593,6 +2593,35 @@ body.games-adventure-page .site-header{display:none!important}
 #mini-games .mg-diff-cursor{position:absolute;outline:2px solid #67398c;pointer-events:none}
 @media(orientation:landscape) and (min-width:600px){#mini-games .mg-diff-compare{max-width:min(100%,112vh)}}
 </style>
+<style id="magic-fullscreen-drawing">
+#magic-screen.magic-v2 .magic-showcase-heading{flex-wrap:wrap;gap:4px}
+#magic-screen.magic-v2 .magic-showcase-heading .magic-showcase-label{margin-right:auto}
+#magic-screen.magic-v2 #magic-expand,#magic-drawing-dialog button{
+ border:2px solid #f5cd7a;border-radius:11px;background:var(--tab-purple,linear-gradient(#c17be1,#602174));
+ color:#fff9e7;font-weight:800;box-shadow:0 2px #724026;cursor:pointer;touch-action:manipulation;
+}
+#magic-screen.magic-v2 #magic-expand{font-size:.68rem;min-height:30px;padding:4px 7px;white-space:nowrap}
+#magic-drawing-dialog{
+ position:fixed;inset:0;margin:auto;box-sizing:border-box;
+ width:calc(100% - 8px);max-width:none;height:calc(var(--app-visible-height,100dvh) - 8px);max-height:calc(100dvh - 8px);
+ border:3px solid #e8ba6a;border-radius:15px;padding:5px;
+ background:#fff4d7;color:#542e1b;overflow:hidden;
+}
+#magic-drawing-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr);gap:5px}
+#magic-drawing-dialog::backdrop{background:#061e1adf}
+body:has(#magic-drawing-dialog[open]){overflow:hidden}
+#magic-drawing-dialog .magic-drawing-tools{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
+#magic-drawing-dialog button{min-height:36px;padding:4px 9px;font-size:.78rem}
+#magic-drawing-dialog .magic-drawing-title{font-size:.75rem;font-weight:800;margin-right:auto}
+#magic-drawing-dialog #magic-drawing-art{display:grid;place-items:center;min-height:0;min-width:0;background:#fff;overflow:hidden;border-radius:5px}
+#magic-drawing-dialog #magic-drawing-art svg{display:block;width:100%;height:100%;min-height:0;min-width:0;image-rendering:pixelated;shape-rendering:crispEdges}
+@media (orientation:landscape) and (min-width:550px){
+ #magic-drawing-dialog[open]{grid-template-columns:minmax(0,1fr) clamp(98px,17vw,160px);grid-template-rows:minmax(0,1fr)}
+ #magic-drawing-dialog .magic-drawing-tools{grid-column:2;grid-row:1;flex-direction:column;align-items:stretch;justify-content:center;flex-wrap:nowrap}
+ #magic-drawing-dialog .magic-drawing-title{margin:0;text-align:center}
+ #magic-drawing-dialog #magic-drawing-art{grid-column:1;grid-row:1}
+}
+</style>
 </head>
 <body>
 <div id="pikseluj-launch-intro" aria-hidden="true">
@@ -2872,6 +2901,7 @@ body.games-adventure-page .site-header{display:none!important}
           <div class="magic-showcase-heading">
             <span class="magic-showcase-label" id="magic-category-name">🐱 Zwierzątka</span>
             <button id="magic-grid-toggle" class="magic-grid-toggle" type="button" aria-pressed="false">▦ Pokaż kratki</button>
+            <button id="magic-expand" type="button" aria-haspopup="dialog" aria-controls="magic-drawing-dialog">⛶ Powiększ</button>
           </div>
           <div id="magic-art-scene" class="magic-art-scene" data-category="animals">
             <span class="magic-scene-twinkle magic-twinkle-a" aria-hidden="true">✦</span>
@@ -2922,6 +2952,14 @@ body.games-adventure-page .site-header{display:none!important}
         </div>
       </div>
     </div>
+    <dialog id="magic-drawing-dialog" aria-label="Powiększony rysunek Magicznych pikseli">
+      <div class="magic-drawing-tools">
+        <button id="magic-drawing-close" type="button">← Wróć</button>
+        <span class="magic-drawing-title" id="magic-drawing-size"></span>
+        <button id="magic-drawing-grid" type="button" aria-pressed="true">Ukryj kratki</button>
+      </div>
+      <div id="magic-drawing-art" role="img"></div>
+    </dialog>
     <p id="magic-feedback" class="magic-v2-feedback" role="status"></p>
   </section>
   <section id="my-studio" class="studio" aria-labelledby="my-title" hidden>
@@ -7340,6 +7378,7 @@ function showScreen(next) {
   $('hero-screen').hidden = next !== 'hero';
 }
 function route() {
+  if ($('magic-drawing-dialog').open) $('magic-drawing-dialog').close();
   if ($('reader-board-dialog').open) closeReaderBoard();
   lastRoutedIndex=navState()?.pikselujIndex??0;
   let hash = location.hash;
@@ -8494,6 +8533,37 @@ const miniGames=(()=>{
  }
  return {enter:renderHub,enterGame,has,back,leave};
 })();
+
+ // Full-screen drawing reference. It is a read-only snapshot of the current creation.
+ (() => {
+  const dialog=$('magic-drawing-dialog'), opener=$('magic-expand'), close=$('magic-drawing-close'), grid=$('magic-drawing-grid'), art=$('magic-drawing-art');
+  let pattern=null, showGrid=true;
+  const draw=()=>{
+   if(!pattern)return;
+   art.replaceChildren(sprite(pattern,{paper:showGrid}));
+   grid.setAttribute('aria-pressed',String(showGrid));
+   grid.textContent=showGrid?'Ukryj kratki':'Pokaż kratki';
+  };
+  opener.addEventListener('click',()=>{
+   if(dialog.open||$('magic-workbench').hidden)return;
+   pattern=readPattern({id:'magic-fullscreen-preview',art:magicRows().join('\n')});
+   showGrid=true;
+   const size=sizeText(pattern);
+   $('magic-drawing-size').textContent=size;
+   art.setAttribute('aria-label','Wybrany rysunek, '+size);
+   draw();
+   dialog.showModal();
+   close.focus({preventScroll:true});
+  });
+  grid.addEventListener('click',()=>{showGrid=!showGrid;draw();});
+  close.addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('cancel',e=>{e.preventDefault();dialog.close();});
+  dialog.addEventListener('close',()=>{
+   if(dialog.open)return;
+   art.replaceChildren();pattern=null;
+   if(!$('magic-screen').hidden)opener.focus({preventScroll:true});
+  });
+ })();
 
 initialAppHistory();
 route();
