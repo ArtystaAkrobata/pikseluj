@@ -7961,8 +7961,8 @@ const miniGames=(()=>{
  ['cup','Puchar','v','........|..kkkkkk|..kyyyyy|kkkoyyyy|kykoyyyy|k.koyyyy|kykoyyyy|.kkoyyyy|..koyyyy|...koyyy|....kkky|......ky|......ky|....kkky|...kyyyy|...kkkkk'],
  ['robot','Robot','v','........|.......k|......kc|.......k|..kkkkkk|.kbsssss|.kbckkss|.kbckkss|.kbssssk|..kkkkkk|.......k|...kkkkk|..kbsssk|..kbsssk|...kkkk.|...kbkk.'],
  ['cat','Kotek','v','|kk....|kpk...|kppkk.|ksssskk|kssssss|ksskkss|ksskkss|ksssssp|kssppss|ksssssk|kkkkkk|kskk|ksskk|ksskk|kkk..'],
- ['fish','Rybka','h','........|......kk|.....kbb|....kbkc|....kccc|...kbcbb|...kbbcb|...kbbcb|...kbbbb|....kbbb|....kbbb|.....kkk|.....kkb|.....kcc|....kbbk|........'],
- ['candy','Cukierek','h','|kv..|kvm.|kvvm|kkmk|kvvkk|kvmpmk|kvmppk|kvmpmk|kvvmmk|kvmvvk|kvvkk|kkmk|kvvm|kvm.|kv..'],
+ ["pencil","Ołówek","h","........|....kkkk|....kppp|....kppp|.....kkk|.....kss|.....kyy|.....kyy|.....kyy|.....kyy|.....kyy|.....kyy|......kt|......kt|.......k|........"],
+ ["candy","Cukierek","h","........|....kkkk|.....vvv|.....kmm|......km|...kkkkk|...kvvvv|...kvmpm|...kvmpm|...kvvvv|...kkkkk|......km|.....kmm|.....vvv|....kkkk|........"],
  ['arrow','Magiczna strzała','h','|k|ky|koy|kooy|koooy|kooooy|kkkkoy|koy|koy|koy|koy|koy|koy|koy|kkk']
  ],
  [
@@ -7971,8 +7971,8 @@ const miniGames=(()=>{
  ['owl','Sowa','v','|kk.....|knk....|kntk...|knttkk.|knttttkk|kntttttt|knkkkttt|knkywktk|knkybktk|knkkkttk|knttttto|kntttttk|knttttk|knntttk|kntnttk|knttttk|kkkttk|kyyk|kkk'],
  ['castle','Zamek','v','..........|...k......|..krk.....|.krrrk....|krrrrrk...|kkkkkkk...|.ksssk....|.ksbsk....|.ksbsk..k.|.ksssk.kkk|.kssskkkkk|.ksbssssss|.ksbssssss|.kssssssss|.kssssskkk|.ksssskynn|.ksssskynn|.ksssskynn|.kkkkkkkkk|..........'],
  ['potion','Magiczny eliksir','v','|kkkk|kntt|kntt|kkkk|kc|kc|kc|kcc|kccc|kcccc|kccwcc|kccmvcc|kcvmmvc|kcvvmmv|kcvmvvc|kcvvvvc|kcvmvvc|kccccc|kkkkkk'],
- ['fish','Złota rybka','h','..........|.......kkk|......koyy|.....koyyy|....koyyyy|....kykkyy|...koykkyy|...kyyyyoy|...kyyyyyy|...kyyoyyy|...kyoyyoy|....kyyyyy|....kyyoyy|.....kyyyy|......kkkk|.......koo|......koyy|.....koyyk|....kyyykk|..........'],
- ['key','Magiczny klucz','h','|kkk|kyyyk|koyyyk|koy..k|koy..k|koyyyk|kyyyk|kkk|kyy|koy|koy|koy|koy|kyy|koyyk|koyyk|kyy|koyy|kkk'],
+ ["wand","Magiczna różdżka","h","..........|.........k|........kn|........kn|........kt|........kt|........kn|........kn|........kt|.....kk.kt|.....kykkk|.....kyyyy|....kyyyoy|...kyyyoyy|..kyyyyyyy|..kkkkkyyy|.......kyy|.......kky|........kk|.........."],
+ ["key","Magiczny klucz","h","..........|.....kkkkk|....koyyyy|...koykkkk|...kyyk...|...kyyk...|...kyykkkk|....kkkyyy|.......kko|........ky|........ky|........ky|........ky|........ky|.......kky|.......kyy|.......kky|.........k|..........|.........."],
  ['sword','Miecz rycerza','d',(t,d)=>{
    if(t>=2&&t<=12){const w=Math.min(3,Math.floor(t-1));if(d>w)return '.';if(d===w)return 'k';return d===0?'c':'s';}
    if(t>=12.5&&t<=14){if(d>6)return '.';return d>=5?'k':d>=3?'o':'y';}
