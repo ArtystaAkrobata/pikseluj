@@ -2272,31 +2272,20 @@ body.map-adventure-page:has(#world-map.map-detail:not([hidden])){
 @media(min-width:620px){#mini-games .mg-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#mini-games .mg-card:last-child{grid-column:1/-1;max-width:430px;width:100%;justify-self:center}#mini-games .mg-head{grid-template-columns:50px 1fr 82px}#mini-games .mg-hero .hero-portrait{width:65px;height:65px}}
 @media(orientation:landscape) and (min-width:600px){#mini-games .mg-shell{padding:7px 12px}#mini-games .mg-head{margin-bottom:5px;padding:0;grid-template-columns:45px 1fr 60px}#mini-games .mg-head .mg-sign{padding:5px}#mini-games .mg-sign h1{font-size:clamp(1rem,3.8vh,1.6rem)}#mini-games .mg-sign small{display:none}#mini-games .mg-hero .hero-portrait{width:38px;height:38px}#mini-games .mg-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#mini-games .mg-card{padding:4px;gap:1px;border-width:2px}#mini-games .mg-card:last-child{grid-column:auto;display:grid;grid-template-columns:1fr;max-width:none;min-height:0}#mini-games .mg-card:last-child .mg-art,#mini-games .mg-card:last-child .mg-play,#mini-games .mg-card:last-child .mg-stars{grid-row:auto;grid-column:auto}#mini-games .mg-card:last-child .mg-art,#mini-games .mg-art{height:clamp(35px,13vh,85px)}#mini-games .mg-card strong{font-size:clamp(.65rem,2.7vh,.95rem)}#mini-games .mg-summary{margin:2px 0 5px}#mini-games .mg-stars{font-size:.8rem}#mini-games .mg-play{padding:1px 4px}#mini-games .mg-nav{margin-top:5px}#mini-games .mg-nav a{min-height:38px}#mini-games .mg-nav .nav-illustration{width:23px;height:23px}#mini-games .mg-game .mg-board:not(.mg-memory):not(.mg-puzzle){max-width:min(100%,55vh)}#mini-games .mg-memory{max-width:min(90%,85vh)}#mini-games .mg-puzzle{max-width:min(100%,60vh)}}
 </style>
-<style id="mg-art-polish">
-/* Minigry: ilustracje niezależne od plansz, kompaktowy ekran Adventure. */
-body.games-adventure-page .site-header{display:none!important}
-body.games-adventure-page{background:linear-gradient(180deg,#7fdcf4,#a7e4c9 80%,#d1e6af)!important}
-#mini-games{padding:9px 0 14px}
-#mini-games .mg-shell{background:radial-gradient(ellipse at 50% 0,#e5bc7b55,transparent 48%),repeating-linear-gradient(90deg,#784221 0px,#92542d 65px,#603519 67px,#824624 70px);border:3px solid #6b391c;box-shadow:inset 0 0 0 2px #e2a565,0 5px #482713}
-#mini-games .mg-head{margin-bottom:7px}
-#mini-games .mg-summary{margin-bottom:8px}
-#mini-games .mg-card{padding:5px 5px 7px;gap:3px;background:radial-gradient(ellipse at 50% 35%,#b981df,#6b3e92 78%);box-shadow:inset 0 0 0 2px #653d29,inset 0 0 16px #2e154344,0 3px #42230f}
-#mini-games .mg-card:nth-child(3n+2){background:radial-gradient(ellipse at 50% 35%,#a7eaf1,#3b86ae 80%)}
-#mini-games .mg-card:nth-child(3n){background:radial-gradient(ellipse at 50% 35%,#f3c68c,#b26b4a 80%)}
-#mini-games .mg-art{height:clamp(62px,19vw,108px)}
-#mini-games .mg-art svg:only-child{width:100%;height:100%;max-width:100%;filter:drop-shadow(0 3px 2px #321d4e66)}
-#mini-games .mg-card strong{min-height:1.15em}
-#mini-games .mg-play{display:flex;align-items:center;justify-content:center;align-self:center;line-height:1.2;min-height:25px;padding:3px 6px}
-#mini-games .mg-card:last-child{grid-template-columns: minmax(75px,1fr) minmax(0,1.5fr) minmax(58px,.8fr);grid-template-rows:auto auto;align-content:center;min-height:68px;padding:6px;gap:3px 5px}
-#mini-games .mg-card:last-child .mg-art{grid-column:1;grid-row:1/3;height:62px}
-#mini-games .mg-card:last-child strong{grid-column:2;grid-row:1;align-self:end}
-#mini-games .mg-card:last-child .mg-stars{grid-column:2;grid-row:2;align-self:start}
-#mini-games .mg-card:last-child .mg-play{grid-column:3;grid-row:1/3;align-self:center;justify-self:center;width:100%;max-width:90px;min-height:27px;height:auto;white-space:nowrap}
+
+<style id="mg-adventure-background">
+/* Same illustrated forest scenery as the other Adventure screens. */
+body.games-adventure-page{
+ background:#123d35 url('./assets/map-enchanted-forest.svg?v=1') center/cover fixed no-repeat!important;
+}
+#mini-games .mg-shell{
+ background:linear-gradient(180deg,#143f35a8,#092e2ac9),url('./assets/adventure-premium-world.svg') center top/cover no-repeat;
+ border-color:#99703c;
+ box-shadow:inset 0 0 0 2px #e6ba7766,0 5px 12px #08261e99;
+}
+#mini-games .mg-summary,#mini-games .mg-badges{text-shadow:0 2px 3px #08271d}
 @media(orientation:landscape) and (min-width:600px){
-#mini-games .mg-art,#mini-games .mg-card:last-child .mg-art{height:clamp(35px,15vh,85px)}
-#mini-games .mg-card:last-child{grid-template-columns:1fr;grid-template-rows:auto;min-height:0;padding:4px}
-#mini-games .mg-card:last-child .mg-art,#mini-games .mg-card:last-child strong,#mini-games .mg-card:last-child .mg-stars,#mini-games .mg-card:last-child .mg-play{grid-column:auto;grid-row:auto;align-self:center}
-#mini-games .mg-play,#mini-games .mg-card:last-child .mg-play{min-height:0;width:72%;max-width:none;padding:2px 4px}
+ #mini-games .mg-shell{background-position:center 45%}
 }
 </style>
 </head>
@@ -7453,48 +7442,17 @@ const miniGames=(()=>{
  const starText=id=>'★'.repeat(stars(id))+'☆'.repeat((id==='mystery'?1:3)-stars(id));
 
  function art(id){
-   const a=el('span','mg-art'),s=svgNode('svg');
-   s.setAttribute('viewBox','0 0 160 100');s.setAttribute('aria-hidden','true');
-   function shape(tag,attrs,parent=s){const q=svgNode(tag);for(const [k,v] of Object.entries(attrs))q.setAttribute(k,String(v));parent.append(q);return q;}
-   const rect=(x,y,w,h,fill,stroke='none',sw=1,rx=0,parent=s)=>shape('rect',{x,y,width:w,height:h,fill,stroke,'stroke-width':sw,rx},parent);
-   const path=(d,fill,stroke='none',sw=1,parent=s)=>shape('path',{d,fill,stroke,'stroke-width':sw,'stroke-linejoin':'round','stroke-linecap':'round'},parent);
-   const text=(x,y,value,size=26,fill='#fff5a0',parent=s)=>{const t=shape('text',{x,y,'text-anchor':'middle','font-size':size,'font-weight':900,fill,stroke:'#603478','stroke-width':.9,'paint-order':'stroke', 'font-family':'system-ui,sans-serif'},parent);t.textContent=value;};
-   const pattern=id=>patterns.find(p=>p.id===id)||pool[0];
-   function pic(id,x,y,w,h,parent=s,view=null){const p=pattern(id),q=sprite(p);q.setAttribute('x',x);q.setAttribute('y',y);q.setAttribute('width',w);q.setAttribute('height',h);if(view)q.setAttribute('viewBox',view);parent.append(q);return q;}
-   function sparkle(x,y,z=5){path('M'+x+' '+(y-z)+'l'+z+' '+z+' -'+z+' '+z+' -'+z+' -'+z+'Z','#fff2a1','#c47825',.6);}
-   function paper(x,y,w,h,parent=s){rect(x+2,y+3,w,h,'#3b234b66','none',0,5,parent);rect(x,y,w,h,'#fff9e9','#603777',2,5,parent);}
-   function grid(x,y,w,h,n,parent=s){for(let i=1;i<n;i++){path('M'+(x+w*i/n)+' '+y+'v'+h,'none','#a58ec5',.45,parent);path('M'+x+' '+(y+h*i/n)+'h'+w,'none','#a58ec5',.45,parent);}}
-   if(id==='memory'){
-     for(const [x,y,rot,face] of [[22,7,-9,true],[84,7,9,false],[25,51,7,false],[86,51,-8,true]]){
-       const g=shape('g',{transform:'rotate('+rot+' '+(x+25)+' '+(y+22)+')'});
-       rect(x,y,50,42,face?'#fff5ce':'#a45ce1','#f5d589',2,5,g);rect(x+4,y+4,42,34,face?'#fffaf0':'#7542b1','#633586',1,3,g);
-       if(face)pic('robot',x+8,y+5,34,31,g);else text(x+25,y+29,'★',24,'#ffe05c',g);
-     }sparkle(12,21);sparkle(146,78);
-   }else if(id==='mirror'){
-     paper(31,8,98,84);grid(35,12,90,76,10);
-     const p=pattern('piksel-motyl'),q=sprite(p);q.setAttribute('viewBox','0 0 '+p.width/2+' '+p.height);q.setAttribute('x',36);q.setAttribute('y',13);q.setAttribute('width',44);q.setAttribute('height',74);q.setAttribute('preserveAspectRatio','none');s.append(q);
-     path('M80 13V87','none','#7037b7',2);path('M84 38l7-15 17-8 12 13-7 16-15 7 15 8 4 14-14 8-12-10-7-15','none','#a692c1',1.8);
-     const pen=shape('g',{transform:'rotate(34 127 72)'});rect(122,49,10,37,'#ffd34f','#9a5425',1.5,2,pen);rect(122,49,10,9,'#f68dbb','#a84b7b',1,2,pen);path('M122 86h10l-5 10Z','#f0c58f','#8b5229',1,pen);sparkle(19,22);
-   }else if(id==='missing'){
-     paper(34,7,91,85);grid(38,11,83,77,10);pic('piksel-panda',40,13,79,73);
-     for(const [x,y] of [[50,28],[94,61],[68,76]]){rect(x,y,13,13,'#fff8ee','#aa56c2',1.5,2);text(x+6.5,y+10,'?',10,'#9852c0');}
-     rect(128,26,17,17,'#fac85e','#9b5729',2,2);rect(134,49,17,17,'#8bd3f4','#4e679e',2,2);sparkle(17,58);
-   }else if(id==='puzzle'){
-     const p=pattern('rakieta'),side=Math.max(p.width,p.height),step=side/2,ox=(p.width-side)/2,oy=(p.height-side)/2;
-     [2,0,3,1].forEach((part,i)=>{const x=37+(i%2)*44,y=8+Math.floor(i/2)*44;rect(x,y,41,41,'#aee6fa','#fff0ad',2,4);pic('rakieta',x+2,y+2,37,37,s,[ox+(part%2)*step,oy+Math.floor(part/2)*step,step,step].join(' '));});
-     path('M17 33q-11 20 1 32l-7-1m7 1-1-8M139 67q11-20-1-32l7 1m-7-1 1 8','none','#ffe06f',4);sparkle(135,12);
-   }else if(id==='recall'){
-     rect(42,12,83,76,'#b388e8','#5e3b91',2,5);paper(31,8,83,78);grid(35,12,75,70,8);pic('czerwone-serce',39,19,66,57);
-     path('M120 45h28M120 88h28M124 46v9q0 7 10 12-10 5-10 12v8h20v-8q0-7-10-12 10-5 10-12v-9Z','#def4ff','#4c428b',2.4);path('M127 57h14l-7 8Z M126 84l8-10 8 10Z','#ffd35d');sparkle(18,21);
-   }else if(id==='diff'){
-     for(const x of [6,84]){paper(x,19,70,64);grid(x+3,22,64,58,8);pic('krolik',x+8,26,54,49);}
-     rect(132,28,8,8,'#f183b9','#8c347d',1,1);shape('circle',{cx:135,cy:32,r:13,fill:'none',stroke:'#ffdf52','stroke-width':3});path('M144 42l10 10','none','#ffe06a',5);sparkle(79,9);
-   }else{
-     paper(26,9,108,82);rect(29,12,102,76,'#8f58ce','#6b369b',1,3);pic('skrzynia',48,22,64,54);
-     for(const [x,y] of [[31,14],[110,14],[31,65],[110,65]]){rect(x,y,19,20,'#b480f0','#7446bc',1,2);text(x+9.5,y+15,'?',14,'#fff1c1');}
-     sparkle(15,26,7);sparkle(145,74,7);sparkle(80,8);
-   }
-   a.append(s);return a;
+   const a=el('span','mg-art');
+   const find=regex=>pool.find(p=>regex.test(p.id+' '+p.name))||pool[0];
+   const draw=(p)=>a.append(sprite(p,{paper:true}));
+   if(id==='memory'){draw(find(/lis/i));draw(find(/lis/i));}
+   else if(id==='mirror'){draw(find(/motyl/i));a.append(el('span','mg-emblem','◐'));}
+   else if(id==='missing'){draw(find(/kotek/i));a.append(el('span','mg-emblem','▪'));}
+   else if(id==='puzzle'){draw(find(/zamek/i));a.append(el('span','mg-emblem','↔'));}
+   else if(id==='recall'){draw(find(/grzyb/i));a.append(el('span','mg-emblem','⏳'));}
+   else if(id==='diff'){draw(find(/królik|krolik|sowa/i));draw(find(/królik|krolik|sowa/i));}
+   else a.append(el('span','mg-emblem','✨❔✨'));
+   return a;
  }
  function renderHub(){
    token++;mode='';hub.hidden=false;game.hidden=true;game.replaceChildren();
