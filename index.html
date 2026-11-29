@@ -7851,13 +7851,103 @@ const miniGames=(()=>{
  }
 
  // Symetryczne, losowane wzory korzystające z istniejących obrazków galerii.
+
  let lastMirror={};
+ // Ekspert: każdy wzór jest projektowany jako gotowa kompozycja
+ // o dwóch osiach symetrii, nie jako odbicie przypadkowego zdjęcia.
+ const expertMirrors=[
+   {id:'flower',name:'Magiczny kwiat',palette:['#ffffff','#6a245b','#bc397b','#f16cad','#ffc0df','#f4ac28','#ffe77c','#9251b8'],pixel(x,y){
+     const u=Math.min(x,y),v=Math.max(x,y),r=Math.hypot(x,y);
+     const petal=Math.min(Math.hypot(u/3.15,(v-6.75)/4.3),Math.hypot((u+v-12.5)/5.8,(v-u)/2.9));
+     if(r<=2.9)return r<=1.4?6:5;
+     if(r<=3.7)return 1;
+     if(petal>1)return 0;
+     if(petal>.80)return 1;
+     if(petal>.56)return 2;
+     if(v-u<1.6&&u>3)return 7;
+     return petal<.28?4:3;
+   }},
+   {id:'snowflake',name:'Śnieżynka',palette:['#ffffff','#254989','#3d8acb','#70c9ed','#c1effb','#6d77cb'],pixel(x,y){
+     const u=Math.min(x,y),v=Math.max(x,y),r=Math.hypot(x,y);
+     if(r<2.1)return 4;if(r<3.2)return 2;
+     if(v>10.7)return 0;
+     const arm=u<1.15;
+     const branch=(v>=4.5&&v<=8.6&&Math.abs(u-(v-4.5))<.8)||(v>=7.5&&v<=10.5&&Math.abs(u-(v-7.5))<.8);
+     const diagonal=Math.abs(x-y)<.9&&v<7.7;
+     const diagBranch=v>=4.5&&v<=8&&u>=2&&Math.abs(u-3.5)<.65;
+     if(arm)return v<7.8?3:2;
+     if(diagonal)return v<5?4:5;
+     if(branch||diagBranch)return v<8.5?2:1;
+     return 0;
+   }},
+   {id:'gem',name:'Kryształowy diament',palette:['#ffffff','#263961','#3958a5','#4aa0d7','#71deed','#c4f6fb','#815bd0','#a0a9ef'],pixel(x,y){
+     const u=Math.min(x,y),v=Math.max(x,y),d=x+y;
+     if(d>11.8||v>10.7)return 0;
+     if(d>10.2||v>9.7)return 1;
+     if(v<2.2)return 5;
+     if(d<5)return 4;
+     if(Math.abs(x-y)<.8)return 5;
+     if(u<1.6)return 7;
+     if(d>8.3)return u<3?2:6;
+     return u<2.8?3:4;
+   }},
+   {id:'compass',name:'Magiczny kompas',palette:['#ffffff','#784321','#bf761e','#efb83c','#ffe894','#2e6085','#59a8bc','#fff5c3'],pixel(x,y){
+     const r=Math.hypot(x,y),u=Math.min(x,y),v=Math.max(x,y);
+     if(r<2.1)return 7;
+     if(r<3.4)return r<2.8?3:1;
+     const angle=Math.atan2(u,v),k=Math.PI/8;
+     const bound=angle<k?10.9-(angle/k)*6.5:4.4+((angle-k)/k)*3.3;
+     if(r<=bound){
+       if(r>bound-1.0)return 1;
+       if(u<1.2||v-u<.9)return 4;
+       return angle<k?3:2;
+     }
+     if(r>=8.7&&r<=10.1)return r>9.5?1:5;
+     if(r>=7.9&&r<8.7&&u>2.8&&v-u>1)return 6;
+     return 0;
+   }},
+   {id:'rosette',name:'Baśniowy witraż',palette:['#ffffff','#482960','#8a43ac','#d65d9c','#ffbe65','#ffe4a0','#3b9eb6','#8cdece'],pixel(x,y){
+     const r=Math.hypot(x,y),u=Math.min(x,y),v=Math.max(x,y),a=Math.atan2(u,v);
+     if(r>10.8)return 0;
+     if(r>9.7)return 1;
+     if(r>8.6)return 4;
+     if(r>7.7)return 1;
+     if(r<1.5)return 5;if(r<2.9)return 4;if(r<3.8)return 1;
+     if(u<.8||v-u<.8||Math.abs(a-Math.PI/8)<.065)return 1;
+     if(r<5.7)return a<Math.PI/8?7:3;
+     if(r<6.4)return 1;
+     return a<Math.PI/8?6:2;
+   }},
+   {id:'tile',name:'Królewska mozaika',palette:['#ffffff','#263e6c','#497dbb','#74c8dd','#f8c64b','#fff0a0','#b34d91','#ed91be'],pixel(x,y){
+     const u=Math.min(x,y),v=Math.max(x,y),d=x+y;
+     if(v>10.8)return 0;
+     if(v>9.8)return 1;
+     if(v>8.8)return 4;
+     if(v>7.8)return 1;
+     if(d<2.5)return 5;
+     if(d<4.2)return 4;
+     if(d<5.2)return 1;
+     if(Math.abs(x-y)<.9)return 1;
+     if(u<1)return 3;
+     if(d>11.2)return d>12.5?2:1;
+     if(u>2.2&&v<6.8)return u>3.8?7:6;
+     return 3;
+   }}
+ ];
+ function expertMirrorModel(){
+   const n=24,half=12;
+   const pool=expertMirrors.filter(p=>p.id!==lastMirror[3]);
+   const p=pick(pool.length?pool:expertMirrors);lastMirror[3]=p.id;
+   const answer=Array.from({length:n*n},(_,i)=>p.pixel(Math.abs(i%n-11.5),Math.abs(Math.floor(i/n)-11.5)));
+   const target=Array.from({length:n*n},(_,i)=>i).filter(i=>i%n>=half||Math.floor(i/n)>=half);
+   return {n,axis:'q',palette:p.palette,answer,target,name:p.name};
+ }
  function mirrorModel(l){
+   if(l===3)return expertMirrorModel();
    const n=[10,16,20,24][l],half=n/2,limit=[3,5,8,8][l];
    const axes=l===0?['v']:l===1?['v','h']:l===2?['v','h','d','a']:['q'];
    const axis=pick(axes);
    const names=l===0?['czerwone-serce','piksel-motyl','truskawka','biedronka','rakieta','krysztal','piksel-panda']:
-     l===3?['slonecznik','krysztal','zloty-medal','piksel-motyl','biedronka','magiczny-eliksir']:
      ['piksel-motyl','robot','piksel-panda','rakieta','puchar','krysztal','slonecznik','biedronka','truskawka','magiczny-eliksir','krolik','pszczolka','piksel-kwiat'];
    const available=names.map(id=>patterns.find(p=>p.id===id)).filter(Boolean);
    const choices=available.filter(p=>p.id!==lastMirror[l]);
