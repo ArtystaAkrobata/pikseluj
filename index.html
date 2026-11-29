@@ -8797,15 +8797,15 @@ const miniGames=(()=>{
  let prefs={...defaults};
  try{const p=JSON.parse(localStorage.getItem(key)||'{}');if(typeof p.enabled==='boolean')prefs.enabled=p.enabled;if(Number.isFinite(p.volume))prefs.volume=Math.max(0,Math.min(100,p.volume));if(typeof p.effects==='boolean')prefs.effects=p.effects;}catch{}
  const tracks={
-  adventure:{name:'Magiczna kraina',bpm:76,chords:[[48,55,60,64,67],[45,52,57,60,64],[41,48,53,57,60],[43,50,55,59,62],[48,55,60,64,67],[52,55,59,64,67],[41,48,53,57,60],[43,50,55,59,62]],
+  adventure:{name:'Magiczna kraina',bpm:88,chords:[[48,55,60,64,67],[45,52,57,60,64],[41,48,53,57,60],[43,50,55,59,62],[48,55,60,64,67],[52,55,59,64,67],[41,48,53,57,60],[43,50,55,59,62]],
    tunes:[[72,null,76,79,null,76,74,null],[72,null,69,72,null,76,null,74],[72,null,69,65,null,69,72,null],[74,null,71,67,null,69,71,null],[76,null,79,84,null,81,79,null],[76,null,71,76,null,79,null,74],[72,null,77,81,null,77,76,null],[74,null,71,69,null,67,null,null]]},
-  drawing:{name:'Spokojne rysowanie',bpm:60,chords:[[50,57,62,65,69],[46,53,58,62,65],[41,48,53,57,60],[48,55,60,64,67],[50,57,62,65,69],[43,50,55,58,62],[46,53,58,62,65],[48,55,60,64,67]],
-   tunes:[[69,null,null,65,null,67,null,null],[65,null,null,62,null,65,null,null],[72,null,null,69,null,65,null,null],[67,null,null,64,null,62,null,null],[65,null,null,69,null,74,null,null],[70,null,null,67,null,62,null,null],[65,null,null,70,null,69,null,null],[67,null,null,64,null,null,null,null]]},
-  games:{name:'Pikselowa zabawa',bpm:92,chords:[[55,62,67,71,74],[52,59,64,67,71],[48,55,60,64,67],[50,57,62,66,69],[55,62,67,71,74],[48,55,60,64,67],[57,64,69,72,76],[50,57,62,66,69]],
+  drawing:{name:'Spokojne rysowanie',bpm:80,chords:[[48,55,60,64,67],[43,50,55,59,62],[45,52,57,60,64],[41,48,53,57,60],[48,55,60,64,67],[41,48,53,57,60],[43,50,55,59,62],[48,55,60,64,67]],
+   tunes:[[76,null,79,81,79,null,76,null],[74,null,71,74,79,null,74,null],[72,null,76,79,76,null,72,null],[69,null,72,77,76,null,72,null],[76,79,null,84,81,null,79,null],[77,null,81,79,76,null,72,null],[74,null,79,77,74,null,71,null],[72,null,76,79,72,null,null,null]]},
+  games:{name:'Pikselowa zabawa',bpm:100,chords:[[55,62,67,71,74],[52,59,64,67,71],[48,55,60,64,67],[50,57,62,66,69],[55,62,67,71,74],[48,55,60,64,67],[57,64,69,72,76],[50,57,62,66,69]],
    tunes:[[79,null,76,74,71,null,74,null],[76,79,null,76,71,null,67,null],[72,null,76,79,76,null,72,null],[74,78,null,81,78,null,74,null],[71,null,74,79,81,null,79,null],[76,null,79,84,79,null,76,null],[72,76,null,81,76,null,72,null],[74,null,78,76,74,null,null,null]]}
  };
  let ctx=null,master=null,fx=null,bus=null,trackId='adventure',playingId='',nextTime=0,step=0,timer=0,unlocked=false,starting=false,hiddenEpoch=0;
- const voices=new Set();
+ const voices=new Set(),retiredBuses=new Set(),gainRamps=new WeakMap();
  const midi=n=>440*Math.pow(2,(n-69)/12);
  const control=()=>document.getElementById('piksel-music-button');
  const panel=()=>document.getElementById('piksel-music-panel');
@@ -8822,10 +8822,12 @@ const miniGames=(()=>{
  }
  function gainTo(node,value,seconds=.16){
   if(!node||!ctx)return;const t=ctx.currentTime;
-  const g=node.gain;
-  if(typeof g.cancelAndHoldAtTime==='function')g.cancelAndHoldAtTime(t);
-  else{const current=g.value;g.cancelScheduledValues(t);g.setValueAtTime(current,t);}
+  const g=node.gain,prev=gainRamps.get(node);
+  // Evaluate the scheduled ramp at audio time rather than reading a possibly stale .value.
+  const current=prev?prev.from+(prev.to-prev.from)*Math.max(0,Math.min(1,(t-prev.start)/(prev.end-prev.start||1))):g.value;
+  g.cancelScheduledValues(t);g.setValueAtTime(current,t);
   g.linearRampToValueAtTime(value,t+seconds);
+  gainRamps.set(node,{from:current,to:value,start:t,end:t+seconds});
  }
  function createAudio(){
   if(ctx)return true;
@@ -8841,10 +8843,13 @@ const miniGames=(()=>{
  function note(dest,n,t,duration,amp,type='sine',attack=.035){
   if(!ctx||!dest||n==null)return;
   const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=midi(n);
-  const end=t+Math.max(duration,attack+.03);
-  g.gain.setValueAtTime(.0001,t);
-  g.gain.exponentialRampToValueAtTime(Math.max(.0002,amp),t+attack);
-  g.gain.exponentialRampToValueAtTime(.0001,end);
+  t=Math.max(t,ctx.currentTime+.012);
+  const end=t+Math.max(duration,attack+.08);
+  // Exact zero at each note boundary prevents digital clicks.
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(Math.max(.0002,amp),t+attack);
+  g.gain.exponentialRampToValueAtTime(.0001,end-.025);
+  g.gain.linearRampToValueAtTime(0,end);
   o.connect(g);g.connect(dest);voices.add(o);
   o.onended=()=>{voices.delete(o);o.disconnect();g.disconnect();};
   o.start(t);o.stop(end+.015);
@@ -8855,7 +8860,14 @@ const miniGames=(()=>{
  function retireBus(fade=.65){
   if(!bus)return;
   const old=bus;bus=null;gainTo(old,0,fade);
-  setTimeout(()=>{try{old.disconnect();}catch{}},Math.ceil(fade*1000)+100);
+  retiredBuses.add({node:old,until:ctx.currentTime+fade+.12});
+ }
+ function collectRetired(){
+  if(!ctx)return;
+  // Do not disconnect a still-audible bus on a wall-clock timeout.
+  for(const entry of retiredBuses){
+   if(ctx.currentTime>=entry.until){entry.node.disconnect();retiredBuses.delete(entry);}
+  }
  }
  function stopMusic(){
   clearSchedule();retireBus(.18);playingId='';
@@ -8863,33 +8875,36 @@ const miniGames=(()=>{
  }
  function schedule(){
   if(!ctx||ctx.state!=='running'||!bus||!prefs.enabled||document.hidden)return;
-  const tr=tracks[playingId],beat=60/tr.bpm,eighth=beat/2;
-  if(nextTime<ctx.currentTime-.05)nextTime=ctx.currentTime+.03;
-  while(nextTime<ctx.currentTime+.24){
+  collectRetired();
+  const id=playingId,tr=tracks[id],beat=60/tr.bpm,eighth=beat/2;
+  if(nextTime<ctx.currentTime+.025)nextTime=ctx.currentTime+.04;
+  while(nextTime<ctx.currentTime+.35){
    const bar=Math.floor(step/8)%tr.chords.length,k=step%8,ch=tr.chords[bar],mel=tr.tunes[bar][k],t=nextTime;
-   // Soft sustained harmony, lightly plucked bass and upper notes.
-   if(k===0){
-    note(bus,ch[0],t,beat*3.65,.10,'sine',.17);
-    for(const n of ch.slice(2,5))note(bus,n,t,beat*3.7,.035,'sine',.42);
+   // Warm, light plucked accompaniment instead of a slow sustained drone.
+   if(k===0||k===4)note(bus,ch[k===0?0:1],t,beat*1.8,.075,'sine',.065);
+   if(k===0)for(const n of ch.slice(2,5))note(bus,n,t,beat*3.45,.020,'sine',.25);
+   if(k%2===0){
+    const n=ch[[2,3,4,3][k/2]];
+    note(bus,n,t,beat*.86,id==='drawing'?.043:.052,'triangle',.035);
    }
-   if(k%2===0&&trackId!=='drawing')note(bus,ch[[2,3,4,3][k/2]],t,beat*1.12,.065,'triangle',.04);
-   if(trackId==='drawing'&&(k===2||k===6))note(bus,ch[k===2?2:3],t,beat*1.7,.05,'sine',.07);
+   if((k===3||k===7)&&id!=='drawing')note(bus,ch[4],t,beat*.45,.023,'sine',.035);
    if(mel!=null){
-    const len=trackId==='drawing'?beat*1.65:beat*.95;
-    note(bus,mel,t,len,.12,'sine',.045);
-    note(bus,mel+12,t,Math.min(.48,len),.019,'sine',.022);
-    if(trackId==='games')note(bus,mel,t,beat*.36,.025,'triangle',.025);
+    const len=id==='drawing'?beat*1.08:beat*.86;
+    note(bus,mel,t,len,.102,'sine',.033);
+    note(bus,mel,t,beat*.48,.023,'triangle',.025);
+    note(bus,mel+12,t,Math.min(.35,len),.015,'sine',.025);
    }
    step=(step+1)%(tr.chords.length*8);nextTime+=eighth;
   }
  }
  function startTrack(){
   if(!ctx||ctx.state!=='running'||!prefs.enabled||document.hidden)return;
-  gainTo(master,prefs.volume/100,.25);
   if(playingId===trackId&&bus&&timer)return;
-  clearSchedule();retireBus(.75);
-  bus=ctx.createGain();bus.gain.value=0;bus.connect(master);gainTo(bus,.72,.85);
-  playingId=trackId;step=0;nextTime=ctx.currentTime+.08;schedule();timer=setInterval(schedule,100);
+  // Keep the master gain steady when changing screens and crossfade tracks.
+  if(!bus)gainTo(master,prefs.volume/100,.30);
+  clearSchedule();retireBus(1.20);collectRetired();
+  bus=ctx.createGain();bus.gain.value=0;bus.connect(master);gainTo(bus,.72,1.20);
+  playingId=trackId;step=0;nextTime=ctx.currentTime+.06;schedule();timer=setInterval(schedule,70);
  }
  async function activate(){
   if(!prefs.enabled||document.hidden||starting)return;
@@ -8904,7 +8919,7 @@ const miniGames=(()=>{
  function suspend(){
   hiddenEpoch++;stopMusic();
   if(ctx){
-   for(const v of voices){try{v.stop();}catch{}}
+   // Suspend the audio clock; envelopes remain intact rather than stopping active notes abruptly.
    if(ctx.state==='running')void ctx.suspend().catch(()=>{});
   }
  }
