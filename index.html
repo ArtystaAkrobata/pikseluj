@@ -1526,15 +1526,23 @@ body:has(#reader:not([hidden])){
 body:has(#reader:not([hidden])) .site-header .topbar{
  position:relative;min-height:0;padding:10px 0 7px;isolation:isolate;
 }
+body:has(#reader:not([hidden])) .site-header{
+ isolation:isolate;position:relative;
+}
+body:has(#reader:not([hidden])) .site-header::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(180deg,#0b352c10 0%,#123d3530 55%,#123d3500 100%),url('./assets/adventure-premium-world.svg') center 18%/cover no-repeat;
+ mask-image:linear-gradient(180deg,#000 0%,#000 38%,transparent 100%);
+}
 body:has(#reader:not([hidden])) .site-header .topbar::before,
-body:has(#reader:not([hidden])) .site-header .topbar::after{
- content:"";position:absolute;inset:0 auto 0 0;width:38%;z-index:-1;pointer-events:none;
- background:url('./assets/ach-scene.webp?v=2') left center/330% auto no-repeat;
- mask-image:linear-gradient(90deg,#000 45%,transparent);
-}
-body:has(#reader:not([hidden])) .site-header .topbar::after{
- left:auto;right:0;background-position:right center;mask-image:linear-gradient(270deg,#000 45%,transparent);
-}
+body:has(#reader:not([hidden])) .site-header .topbar::after{content:none}
+#reader #pattern-title:focus{outline:none}
+#reader .reader-head h1{overflow-wrap:anywhere}
+#reader .reader-mission::after{transform:translateY(-4px)}
+#reader .reader-mission::before{display:none}
+#reader .reader-board-panel::after{right:38px;top:-18px}
+#reader .reader-tool-panel::after,#reader .finish-strip::after{transform:translateY(-4px)}
+
 body:has(#reader:not([hidden])) .site-header .brand{margin:0 auto}
 #reader{--paper-inner:linear-gradient(135deg,#fff1c344,#ffedb800 40%,#ba6e2312),url('./assets/ach-paper-texture.webp') center/cover;--frame-gold:linear-gradient(130deg,#fff7b5 0%,#edbb56 20%,#b86a27 37%,#ffe8a3 52%,#d89b37 73%,#9f5120 90%,#ffda81);padding-top:2px;width:min(940px,100% - 18px)}
 #reader :is(.reader-mission,.reader-tool-panel,.reader-board-panel,.legend,.finish-strip,.row-guide,.print-panel,.mystery-result){
@@ -4475,7 +4483,7 @@ function openPattern(pattern) {
   $('back').href = pattern.id===legendaryBunny.id?'#mapa/bonus':campaignReaderContext() ? history.state.pikselujFromHash : history.state?.pikselujFromAlbum ? '#album' : history.state?.pikselujFromGallery ? '#galeria' : pattern.own ? '#moje' : '#galeria';
   $('reader-edit').href = pattern.own ? '#kreator/' + pattern.id : '#moje';
   $('pattern-size').textContent = sizeText(pattern);
-  $('pattern-paper').textContent = '📄 '+patternPaperInfo(pattern)+' · kratka 5 mm';
+  $('pattern-paper').textContent = '📄 '+patternPaperInfo(pattern)+' · kratka 5 mm';
   $('pattern-size').setAttribute('aria-label',sizeLabel(pattern));
   $('board').style.setProperty('--cols',pattern.width);
   $('columns').replaceChildren(el('span'));
