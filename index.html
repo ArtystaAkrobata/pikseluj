@@ -2677,6 +2677,9 @@ body:has(#achievement-reward-dialog[open]){overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){#achievement-reward-dialog .achievement-reward-card,#achievement-reward-dialog .ach-medal,#achievement-reward-dialog .achievement-reward-medal::before{animation:none}}
 </style>
+<style id="achievement-reward-replay">
+#achievements-screen .ach-replay-reward{font-size:.7rem;line-height:1.2;font-weight:800;color:#386520;background:transparent;border:0;padding:5px 3px;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+</style>
 </head>
 <body>
 <div id="pikseluj-launch-intro" aria-hidden="true">
@@ -6380,8 +6383,12 @@ function readAchievements(){
     const ids=value=>[...new Set((Array.isArray(value)?value:[]).filter(validJournalId))];
     const drawings=(Array.isArray(raw?.drawings)?raw.drawings:[]).filter(p=>p&&validJournalId(p.id)&&typeof p.group==='string'&&Number.isInteger(p.colors)&&p.colors>=0&&Number.isInteger(p.area)&&p.area>0);
     const earned=Object.fromEntries(Object.entries(raw?.earned||{}).filter(([id,date])=>validJournalId(id)&&Number.isFinite(date)&&date>0));
-    return {drawings:[...new Map(drawings.map(p=>[p.id,p])).values()],projects:ids(raw?.projects),magic:ids(raw?.magic),photos:ids(raw?.photos),campaignPhotos:ids(raw?.campaignPhotos),earned};
-  }catch{return {drawings:[],projects:[],magic:[],photos:[],campaignPhotos:[],earned:{}};}
+    // Migration: restore the most recent batch from the old reward system, if earned in the last day.
+    const latest=Math.max(0,...Object.values(earned));
+    const pendingRewards=Array.isArray(raw?.pendingRewards)?ids(raw.pendingRewards).filter(id=>Object.hasOwn(earned,id)):
+      (latest>0&&Date.now()-latest<=86400000?Object.keys(earned).filter(id=>earned[id]===latest):[]);
+    return {drawings:[...new Map(drawings.map(p=>[p.id,p])).values()],projects:ids(raw?.projects),magic:ids(raw?.magic),photos:ids(raw?.photos),campaignPhotos:ids(raw?.campaignPhotos),earned,pendingRewards};
+  }catch{return {drawings:[],projects:[],magic:[],photos:[],campaignPhotos:[],earned:{},pendingRewards:[]};}
 }
 const achievementState=readAchievements();
 let achievementStorage=true, achievementFilter='all', achievementPhotoScan=0;
@@ -6440,16 +6447,34 @@ function achievementEvaluate(state,now=Date.now()){
 }
 // Show newly earned badges one at a time, after the drawing/game success animation.
 function queueAchievementRewards(rules,unsaved=false){
- for(const rule of rules)achievementRewardQueue.push({rule,unsaved});
+ for(const rule of rules){
+  const existing=achievementRewardQueue.find(entry=>entry.rule.id===rule.id&&!entry.replay);
+  if(!existing)achievementRewardQueue.push({rule,unsaved,replay:false});
+ }
  scheduleAchievementReward();
+}
+function saveAchievementState(){
+ try{localStorage.setItem(achievementKey,JSON.stringify(achievementState));achievementStorage=true;}
+ catch{achievementStorage=false;}
+ return achievementStorage;
+}
+function restoreAchievementRewards(){
+ queueAchievementRewards(achievementState.pendingRewards.map(id=>achievementRules.find(rule=>rule.id===id)).filter(Boolean),!achievementStorage);
+}
+function replayAchievementReward(rule){
+ if(!Object.hasOwn(achievementState.earned,rule.id))return;
+ if(!achievementRewardQueue.some(entry=>entry.rule.id===rule.id)){
+  achievementRewardQueue.push({rule,unsaved:false,replay:true});
+ }
+ scheduleAchievementReward(0);
 }
 function scheduleAchievementReward(delay=80){
  clearTimeout(achievementRewardTimer);
- if(!achievementRewardQueue.length||achievementRewardDialog?.open)return;
+ if(!achievementRewardQueue.length||achievementRewardDialog)return;
  achievementRewardTimer=setTimeout(showNextAchievementReward,delay);
 }
 function showNextAchievementReward(){
- if(!achievementRewardQueue.length||achievementRewardDialog?.open)return;
+ if(!achievementRewardQueue.length||achievementRewardDialog)return;
  // A transient task-success card gets its full display time first.
  if(pixelSuccessLayer&&!pixelSuccessLayer.classList.contains('has-actions')){
   scheduleAchievementReward(250);return;
@@ -6462,7 +6487,7 @@ function showNextAchievementReward(){
  dialog.setAttribute('aria-labelledby','achievement-reward-title');
  const confetti=makePixelConfetti(38);
  const card=el('div','achievement-reward-card');
- const title=el('h2','','Nowe osiągnięcie!');title.id='achievement-reward-title';
+ const title=el('h2','',entry.replay?'Zdobyte osiągnięcie!':'Nowe osiągnięcie!');title.id='achievement-reward-title';
  const medal=el('div','achievement-reward-medal');medal.append(achievementMedal(rule));
  const name=el('h3','',rule.name);
  const description=el('p','achievement-reward-description',rule.description);
@@ -6482,21 +6507,28 @@ function showNextAchievementReward(){
  dialog.addEventListener('cancel',e=>{e.preventDefault();dialog.close();});
  dialog.addEventListener('close',()=>{
   dialog.remove();achievementRewardDialog=null;
+  const index=achievementRewardQueue.indexOf(entry);
+  if(index>=0)achievementRewardQueue.splice(index,1);
+  if(!entry.replay){
+   achievementState.pendingRewards=achievementState.pendingRewards.filter(id=>id!==rule.id);
+   saveAchievementState();
+  }
   if(see)navigateMainTab('#osiagniecia');
   scheduleAchievementReward(120);
  },{once:true});
  document.body.append(dialog);
  try{dialog.showModal();}catch{dialog.remove();scheduleAchievementReward(350);return;}
- achievementRewardQueue.shift();achievementRewardDialog=dialog;
+ achievementRewardDialog=dialog;
  ok.focus({preventScroll:true});
  setTimeout(()=>confetti.remove(),1650);
 }
 
 function achievementCommit(notify=false){
   const added=achievementEvaluate(achievementState);
-  try{localStorage.setItem(achievementKey,JSON.stringify(achievementState));achievementStorage=true;}
-  catch{achievementStorage=false;}
-  if(notify&&added.length)queueAchievementRewards(added,!achievementStorage);
+  // Every newly awarded badge is persisted as pending, including silent synchronization.
+  for(const rule of added)if(!achievementState.pendingRewards.includes(rule.id))achievementState.pendingRewards.push(rule.id);
+  saveAchievementState();
+  if(added.length)queueAchievementRewards(added,!achievementStorage);
   if(!$('achievements-screen').hidden)renderAchievements();
 }
 function achievementSyncDrawings(notify=false){
@@ -6757,7 +6789,9 @@ function renderAchievements(){
       const card=el('article','ach-card'+(earned?' earned':''));
       const icon=achievementMedal(rule);
       const progress=el('progress');progress.max=rule.target;progress.value=value;progress.setAttribute('aria-label',rule.name+' — postęp');
-      card.append(icon,el('h3','',rule.name),el('p','',rule.description),progress,el('small','',earned?'✓ Zdobyta':value+' / '+rule.target));
+      const completion=earned?el('button','ach-replay-reward','✓ Zdobyta'):el('small','',value+' / '+rule.target);
+      if(earned){completion.type='button';completion.setAttribute('aria-label','Pokaż zdobytą odznakę: '+rule.name);completion.title='Pokaż animację odznaki';completion.addEventListener('click',()=>replayAchievementReward(rule));}
+      card.append(icon,el('h3','',rule.name),el('p','',rule.description),progress,completion);
       grid.append(card);shown++;
     }
     list.append(section);
@@ -8726,6 +8760,8 @@ const miniGames=(()=>{
 
 initialAppHistory();
 route();
+restoreAchievementRewards();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleAchievementReward(0);});
 
 // Synchronize the fixed-height screens to the visible standalone viewport.
 (() => {
