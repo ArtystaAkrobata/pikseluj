@@ -2607,18 +2607,16 @@ body.games-adventure-page .site-header{display:none!important}
  border:3px solid #e8ba6a;border-radius:15px;padding:5px;
  background:#fff4d7;color:#542e1b;overflow:hidden;
 }
-#magic-drawing-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr);gap:5px}
+#magic-drawing-dialog[open]{display:grid;grid-template-rows:34px minmax(0,1fr);gap:2px}
 #magic-drawing-dialog::backdrop{background:#061e1adf}
 body:has(#magic-drawing-dialog[open]){overflow:hidden}
-#magic-drawing-dialog .magic-drawing-tools{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
-#magic-drawing-dialog button{min-height:36px;padding:4px 9px;font-size:.78rem}
-#magic-drawing-dialog .magic-drawing-title{font-size:.75rem;font-weight:800;margin-right:auto}
+#magic-drawing-dialog .magic-drawing-tools{display:flex;align-items:center;justify-content:flex-start;min-width:0}
+#magic-drawing-dialog #magic-drawing-close{display:grid;place-items:center;width:40px;height:34px;padding:0;font-size:1.2rem;line-height:1;box-shadow:none}
 #magic-drawing-dialog #magic-drawing-art{display:grid;place-items:center;min-height:0;min-width:0;background:#fff;overflow:hidden;border-radius:5px}
 #magic-drawing-dialog #magic-drawing-art svg{display:block;width:100%;height:100%;min-height:0;min-width:0;image-rendering:pixelated;shape-rendering:crispEdges}
 @media (orientation:landscape) and (min-width:550px){
- #magic-drawing-dialog[open]{grid-template-columns:minmax(0,1fr) clamp(98px,17vw,160px);grid-template-rows:minmax(0,1fr)}
- #magic-drawing-dialog .magic-drawing-tools{grid-column:2;grid-row:1;flex-direction:column;align-items:stretch;justify-content:center;flex-wrap:nowrap}
- #magic-drawing-dialog .magic-drawing-title{margin:0;text-align:center}
+ #magic-drawing-dialog[open]{grid-template-columns:minmax(0,1fr) 40px;grid-template-rows:minmax(0,1fr)}
+ #magic-drawing-dialog .magic-drawing-tools{grid-column:2;grid-row:1;align-items:flex-start;justify-content:center}
  #magic-drawing-dialog #magic-drawing-art{grid-column:1;grid-row:1}
 }
 </style>
@@ -2954,9 +2952,7 @@ body:has(#magic-drawing-dialog[open]){overflow:hidden}
     </div>
     <dialog id="magic-drawing-dialog" aria-label="Powiększony rysunek Magicznych pikseli">
       <div class="magic-drawing-tools">
-        <button id="magic-drawing-close" type="button">← Wróć</button>
-        <span class="magic-drawing-title" id="magic-drawing-size"></span>
-        <button id="magic-drawing-grid" type="button" aria-pressed="true">Ukryj kratki</button>
+        <button id="magic-drawing-close" type="button" aria-label="Wróć do warsztatu" title="Wróć do warsztatu">←</button>
       </div>
       <div id="magic-drawing-art" role="img"></div>
     </dialog>
@@ -8536,31 +8532,20 @@ const miniGames=(()=>{
 
  // Full-screen drawing reference. It is a read-only snapshot of the current creation.
  (() => {
-  const dialog=$('magic-drawing-dialog'), opener=$('magic-expand'), close=$('magic-drawing-close'), grid=$('magic-drawing-grid'), art=$('magic-drawing-art');
-  let pattern=null, showGrid=true;
-  const draw=()=>{
-   if(!pattern)return;
-   art.replaceChildren(sprite(pattern,{paper:showGrid}));
-   grid.setAttribute('aria-pressed',String(showGrid));
-   grid.textContent=showGrid?'Ukryj kratki':'Pokaż kratki';
-  };
+  const dialog=$('magic-drawing-dialog'), opener=$('magic-expand'), close=$('magic-drawing-close'), art=$('magic-drawing-art');
   opener.addEventListener('click',()=>{
    if(dialog.open||$('magic-workbench').hidden)return;
-   pattern=readPattern({id:'magic-fullscreen-preview',art:magicRows().join('\n')});
-   showGrid=true;
-   const size=sizeText(pattern);
-   $('magic-drawing-size').textContent=size;
-   art.setAttribute('aria-label','Wybrany rysunek, '+size);
-   draw();
+   const pattern=readPattern({id:'magic-fullscreen-preview',art:magicRows().join('\n')});
+   art.setAttribute('aria-label','Wybrany rysunek, '+sizeText(pattern));
+   art.replaceChildren(sprite(pattern,{paper:true}));
    dialog.showModal();
    close.focus({preventScroll:true});
   });
-  grid.addEventListener('click',()=>{showGrid=!showGrid;draw();});
   close.addEventListener('click',()=>dialog.close());
   dialog.addEventListener('cancel',e=>{e.preventDefault();dialog.close();});
   dialog.addEventListener('close',()=>{
    if(dialog.open)return;
-   art.replaceChildren();pattern=null;
+   art.replaceChildren();
    if(!$('magic-screen').hidden)opener.focus({preventScroll:true});
   });
  })();
