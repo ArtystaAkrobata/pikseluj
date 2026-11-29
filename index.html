@@ -2641,6 +2641,42 @@ body:has(#magic-drawing-dialog[open]){overflow:hidden}
 @media(orientation:landscape) and (max-height:430px){.pixel-success-card{padding:8px 12px 10px}.pixel-success-star{font-size:1.45rem}.pixel-success-card h2{font-size:1.65rem}.pixel-success-card p{margin:4px 0}.pixel-success-actions{margin-top:7px;gap:5px}.pixel-success-actions button{min-height:34px}}
 @media(prefers-reduced-motion:reduce){.pixel-success-card,.pixel-success-board{animation:none}.pixel-confetti{display:none}}
 </style>
+<style id="achievement-reward-style">
+#achievement-reward-dialog{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;border:0;padding:12px;background:transparent;color:#542e1b;overflow:hidden}
+#achievement-reward-dialog[open]{display:grid;place-items:center}
+#achievement-reward-dialog::backdrop{background:#071d19bd}
+body:has(#achievement-reward-dialog[open]){overflow:hidden}
+#achievement-reward-dialog .achievement-reward-card{position:relative;z-index:1;display:grid;justify-items:center;gap:7px;width:min(100%,390px);max-height:100%;overflow:auto;box-sizing:border-box;text-align:center;padding:16px;border:5px solid #e6b24e;border-radius:24px;background:radial-gradient(ellipse at 50% 30%,#fffde9,#ffe5a6 65%,#f4c778);box-shadow:0 5px #8e4d24,0 12px 35px #0e201f88,inset 0 0 0 2px #fff3cc;animation:pixel-success-pop .38s ease-out both}
+#achievement-reward-dialog h2{margin:0;color:#7540a5;font:800 clamp(1.25rem,5vw,1.8rem)/1.2 DynaPuff,system-ui,sans-serif}
+#achievement-reward-dialog h3{margin:0;font:800 clamp(1.12rem,4.5vw,1.45rem)/1.25 DynaPuff,system-ui,sans-serif}
+#achievement-reward-dialog p{margin:0;font-size:.86rem;font-weight:700;line-height:1.35}
+#achievement-reward-dialog .achievement-reward-medal{position:relative;display:grid;place-items:center;width:clamp(100px,36vw,162px);aspect-ratio:1;isolation:isolate}
+#achievement-reward-dialog .achievement-reward-medal::before{content:"";position:absolute;inset:-15%;z-index:-1;background:repeating-conic-gradient(from 15deg,#ffd26080 0deg 12deg,transparent 12deg 30deg);mask-image:radial-gradient(ellipse,#000 15%,transparent 72%);animation:achievement-rays 2s ease-out both}
+#achievement-reward-dialog .ach-medal.ach-medal-illustrated{display:block;position:relative;background:url('./assets/ach-gold-medal.webp') center/contain no-repeat;filter:drop-shadow(0 2px 2px #8d521b66);aspect-ratio:238/222;height:auto}
+#achievement-reward-dialog .ach-medal-center{position:absolute;top:44.8%;left:51.5%;transform:translate(-50%,-50%);width:53%;height:auto;aspect-ratio:1;border:1.5px solid #965514;border-radius:50%;background:radial-gradient(circle at 34% 22%,#fff7b2,#ffd04b 64%,#e0a01e);box-shadow:inset 0 1px 2px #fff3ab,0 1px 2px #8a480f;display:grid;place-items:center}
+#achievement-reward-dialog .ach-medal-center svg{width:82%;height:82%;overflow:visible}
+#achievement-reward-dialog .ach-tier-2 .ach-medal-center{background:radial-gradient(circle at 34% 22%,#effbff,#9dd8ed 64%,#5099cb)}
+#achievement-reward-dialog .ach-tier-3 .ach-medal-center{background:radial-gradient(circle at 34% 22%,#f3ffc5,#abd878 64%,#61a54a)}
+#achievement-reward-dialog .ach-tier-5 .ach-medal-center{background:radial-gradient(circle at 34% 22%,#f9d5ff,#c888e7 64%,#a24cc5)}
+#achievement-reward-dialog .ach-medal-master{aspect-ratio:1;height:auto;background:none}
+#achievement-reward-dialog .ach-medal-master .ach-master-art{display:block;width:100%;height:auto;object-fit:contain}
+#achievement-reward-dialog .achievement-reward-medal .ach-medal{width:100%;height:auto;max-width:100%;animation:achievement-medal-pop .65s cubic-bezier(.15,.85,.25,1.2) both}
+#achievement-reward-dialog .achievement-reward-medal .ach-medal-master{aspect-ratio:1}
+#achievement-reward-dialog .achievement-reward-count{color:#855a32;font-size:.75rem}
+#achievement-reward-dialog .achievement-reward-buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%;margin-top:5px}
+#achievement-reward-dialog button{flex:1 1 125px;min-height:42px;padding:7px 10px;border:2px solid #fff0bd;border-radius:12px;color:#fff9e6;font-weight:850;font-size:.9rem;background:linear-gradient(#a5df70,#57a632,#2d741e);box-shadow:0 3px #365b20}
+#achievement-reward-dialog button.achievement-reward-see{background:linear-gradient(#c17be1,#8f3cb5 48%,#602174);box-shadow:0 3px #643320}
+@keyframes achievement-medal-pop{from{transform:scale(.3) rotate(-12deg);opacity:0}70%{transform:scale(1.1) rotate(3deg);opacity:1}to{transform:scale(1) rotate(0);opacity:1}}
+@keyframes achievement-rays{from{transform:rotate(-25deg) scale(.5);opacity:0}45%{opacity:1}to{transform:rotate(12deg) scale(1);opacity:.75}}
+@media(orientation:landscape) and (max-height:520px){
+ #achievement-reward-dialog .achievement-reward-card{width:min(100%,520px);grid-template-columns:clamp(90px,28vh,145px) minmax(0,1fr);padding:10px 12px;gap:5px 12px}
+ #achievement-reward-dialog h2,#achievement-reward-dialog .achievement-reward-count,#achievement-reward-dialog .achievement-reward-buttons{grid-column:1/-1}
+ #achievement-reward-dialog .achievement-reward-medal{width:100%;grid-column:1;grid-row:2/span 2}
+ #achievement-reward-dialog h3,#achievement-reward-dialog .achievement-reward-description{grid-column:2;align-self:center}
+ #achievement-reward-dialog button{min-height:36px}
+}
+@media(prefers-reduced-motion:reduce){#achievement-reward-dialog .achievement-reward-card,#achievement-reward-dialog .ach-medal,#achievement-reward-dialog .achievement-reward-medal::before{animation:none}}
+</style>
 </head>
 <body>
 <div id="pikseluj-launch-intro" aria-hidden="true">
@@ -6348,7 +6384,8 @@ function readAchievements(){
   }catch{return {drawings:[],projects:[],magic:[],photos:[],campaignPhotos:[],earned:{}};}
 }
 const achievementState=readAchievements();
-let achievementStorage=true, achievementFilter='all', achievementToastTimer, achievementPhotoScan=0;
+let achievementStorage=true, achievementFilter='all', achievementPhotoScan=0;
+const achievementRewardQueue=[];let achievementRewardTimer=0,achievementRewardDialog=null;
 function achievementStats(state){
   const ds=state.drawings;
   const group=g=>ds.filter(p=>p.group===g).length;
@@ -6401,16 +6438,65 @@ function achievementEvaluate(state,now=Date.now()){
   }
   return added;
 }
+// Show newly earned badges one at a time, after the drawing/game success animation.
+function queueAchievementRewards(rules,unsaved=false){
+ for(const rule of rules)achievementRewardQueue.push({rule,unsaved});
+ scheduleAchievementReward();
+}
+function scheduleAchievementReward(delay=80){
+ clearTimeout(achievementRewardTimer);
+ if(!achievementRewardQueue.length||achievementRewardDialog?.open)return;
+ achievementRewardTimer=setTimeout(showNextAchievementReward,delay);
+}
+function showNextAchievementReward(){
+ if(!achievementRewardQueue.length||achievementRewardDialog?.open)return;
+ // A transient task-success card gets its full display time first.
+ if(pixelSuccessLayer&&!pixelSuccessLayer.classList.contains('has-actions')){
+  scheduleAchievementReward(250);return;
+ }
+ if(document.hidden||document.querySelector('dialog[open]')){
+  scheduleAchievementReward(350);return;
+ }
+ const entry=achievementRewardQueue[0],rule=entry.rule;
+ const dialog=el('dialog');dialog.id='achievement-reward-dialog';
+ dialog.setAttribute('aria-labelledby','achievement-reward-title');
+ const confetti=makePixelConfetti(38);
+ const card=el('div','achievement-reward-card');
+ const title=el('h2','','Nowe osiągnięcie!');title.id='achievement-reward-title';
+ const medal=el('div','achievement-reward-medal');medal.append(achievementMedal(rule));
+ const name=el('h3','',rule.name);
+ const description=el('p','achievement-reward-description',rule.description);
+ const count=el('p','achievement-reward-count',achievementRewardQueue.length>1?'Nagroda zdobyta! · Pozostałe: '+(achievementRewardQueue.length-1):'✓ Odznaka zdobyta!');
+ const buttons=el('div','achievement-reward-buttons');
+ const ok=el('button','','Super!');ok.type='button';
+ ok.addEventListener('click',()=>dialog.close());
+ buttons.append(ok);
+ let see=false;
+ if(achievementRewardQueue.length===1){
+  const b=el('button','achievement-reward-see','Zobacz osiągnięcia');b.type='button';
+  b.addEventListener('click',()=>{see=true;dialog.close();});buttons.append(b);
+ }
+ card.append(title,medal,name,description,count);
+ if(entry.unsaved)card.append(el('p','achievement-reward-count','Zapis niedostępny na tym urządzeniu.'));
+ card.append(buttons);dialog.append(confetti,card);
+ dialog.addEventListener('cancel',e=>{e.preventDefault();dialog.close();});
+ dialog.addEventListener('close',()=>{
+  dialog.remove();achievementRewardDialog=null;
+  if(see)navigateMainTab('#osiagniecia');
+  scheduleAchievementReward(120);
+ },{once:true});
+ document.body.append(dialog);
+ try{dialog.showModal();}catch{dialog.remove();scheduleAchievementReward(350);return;}
+ achievementRewardQueue.shift();achievementRewardDialog=dialog;
+ ok.focus({preventScroll:true});
+ setTimeout(()=>confetti.remove(),1650);
+}
+
 function achievementCommit(notify=false){
   const added=achievementEvaluate(achievementState);
   try{localStorage.setItem(achievementKey,JSON.stringify(achievementState));achievementStorage=true;}
   catch{achievementStorage=false;}
-  if(notify&&added.length){
-    const toast=$('ach-toast');
-    toast.textContent='🏆 '+(added.length===1?'Nowa odznaka: '+added[0].name:'Nowe odznaki ('+added.length+'): '+added.map(r=>r.name).join(' • '))+(achievementStorage?'':' — zapis niedostępny');
-    toast.hidden=false;clearTimeout(achievementToastTimer);
-    achievementToastTimer=setTimeout(()=>{toast.hidden=true;},5000);
-  }
+  if(notify&&added.length)queueAchievementRewards(added,!achievementStorage);
   if(!$('achievements-screen').hidden)renderAchievements();
 }
 function achievementSyncDrawings(notify=false){
@@ -7822,15 +7908,13 @@ function dismissPixelSuccess(){
  for(const board of pixelSuccessBoards)board.classList.remove('pixel-success-board');
  pixelSuccessBoards=[];
 }
-function showPixelSuccess(message,{detail='',actions=[],board=null}={}){
- dismissPixelSuccess();
- const layer=el('div','pixel-success-layer'+(actions.length?' has-actions':''));
+function makePixelConfetti(amount=44){
  const confetti=el('div','pixel-confetti');confetti.setAttribute('aria-hidden','true');
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
   const palette=['#f5c64c','#9c59d0','#ed82b3','#73cce6','#76c966','#fff2ad'];
-  for(let i=0;i<44;i++){
+  for(let i=0;i<amount;i++){
    const p=el('i');
-   p.style.setProperty('--x',(i*100/44+Math.random()*2)+'%');
+   p.style.setProperty('--x',(i*100/amount+Math.random()*2)+'%');
    p.style.setProperty('--size',(6+Math.random()*8)+'px');
    p.style.setProperty('--color',palette[i%palette.length]);
    p.style.setProperty('--drift',(-65+Math.random()*130)+'px');
@@ -7840,6 +7924,12 @@ function showPixelSuccess(message,{detail='',actions=[],board=null}={}){
    confetti.append(p);
   }
  }
+ return confetti;
+}
+function showPixelSuccess(message,{detail='',actions=[],board=null}={}){
+ dismissPixelSuccess();
+ const layer=el('div','pixel-success-layer'+(actions.length?' has-actions':''));
+ const confetti=makePixelConfetti();
  const card=el('div','pixel-success-card');
  const announcement=el('div');announcement.setAttribute('role','status');announcement.setAttribute('aria-live','polite');
  const star=el('span','pixel-success-star','✦ ★ ✦');star.setAttribute('aria-hidden','true');
@@ -7864,7 +7954,7 @@ function showPixelSuccess(message,{detail='',actions=[],board=null}={}){
  setTimeout(()=>confetti.remove(),1650);
  if(!actions.length)pixelSuccessTimer=setTimeout(dismissPixelSuccess,2600);
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pixelSuccessLayer){dismissPixelSuccess();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pixelSuccessLayer&&!achievementRewardDialog?.open){dismissPixelSuccess();}});
 
 const miniGames=(()=>{
  const defs=[
