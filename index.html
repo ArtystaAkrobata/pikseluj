@@ -1764,6 +1764,48 @@ body:has(#reader:not([hidden])) .site-header .topbar{mask-image:linear-gradient(
   }
 }
 </style>
+<style id="reader-header-back-in-card">
+/* Reuse the old separate back-button row for the illustrated header. */
+@media screen {
+  body:has(#reader:not([hidden])) .site-header .topbar{
+    height:calc(clamp(44px,13vw,94px) + 35px);
+    min-height:0;
+    background-size:100% 100%;
+    mask-image:linear-gradient(to bottom,#000 0%,#000 85%,transparent 100%);
+  }
+  #reader .reader-head #back{
+    display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;
+    width:32px;height:34px;min-height:34px;padding:0;margin:0;
+    border-radius:9px;border:2px solid #f4cd7b;
+    color:#fff5d5;background:linear-gradient(#e7a14f,#b06428 55%,#814016);
+    box-shadow:0 2px #783e1c,inset 0 1px #fff3b9;
+    text-decoration:none;
+  }
+  #reader .reader-head #back svg{width:20px;height:20px;flex:none}
+  #reader .reader-head h1{min-width:0;overflow-wrap:anywhere;hyphens:auto}
+  @media (orientation:landscape) and (min-width:550px){
+    body:has(#reader:not([hidden])) .site-header .topbar{
+      height:calc(clamp(32px,8vh,64px) + 30px);
+    }
+    #reader .reader-sidebar{padding-top:0}
+    #reader .reader-mission,#reader .reader-board-panel,#reader .reader-workspace .legend{margin-top:0}
+    #reader .reader-sidebar .reader-head{
+      grid-template-columns:30px 30px minmax(0,1fr);
+    }
+    #reader .reader-sidebar .reader-head #back{width:28px;height:30px;min-height:30px}
+    #reader .reader-head #back svg{width:17px;height:17px}
+    #reader .reader-head .reader-badges{grid-column:1/-1}
+  }
+  @media (orientation:landscape) and (min-width:900px) and (min-height:550px){
+    #reader .reader-sidebar .reader-head{grid-template-columns:34px 40px minmax(0,1fr)}
+    #reader .reader-sidebar .reader-head #back{width:32px;height:34px;min-height:34px}
+  }
+  @media (max-width:390px) and (orientation:portrait){
+    #reader .reader-head #back{width:28px;height:30px;min-height:30px;flex-basis:28px}
+    #reader .reader-head #back svg{width:17px;height:17px}
+  }
+}
+</style>
 </head>
 <body>
 <header class="site-header" id="galeria">
@@ -2209,9 +2251,8 @@ body:has(#reader:not([hidden])) .site-header .topbar{mask-image:linear-gradient(
   </section>
   <section id="reader" class="reader" aria-labelledby="pattern-title" hidden>
     <div class="reader-sidebar">
-    <a href="#galeria" id="back" class="back"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4-6 6 6 6m-6-6h14"/></svg>Wróć do wzorów</a>
     <div class="reader-mission">
-      <div class="reader-head"><span id="reader-preview" aria-hidden="true" hidden></span><h1 id="pattern-title" tabindex="-1"></h1><div class="reader-badges"><span id="reader-difficulty"></span><span id="pattern-size" class="size"></span></div></div>
+      <div class="reader-head"><a href="#galeria" id="back" class="back" aria-label="Wróć do wzorów" title="Wróć do wzorów"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4-6 6 6 6m-6-6h14"/></svg></a><span id="reader-preview" aria-hidden="true" hidden></span><h1 id="pattern-title" tabindex="-1"></h1><div class="reader-badges"><span id="reader-difficulty"></span><span id="pattern-size" class="size"></span></div></div>
       <p class="instructions" id="instructions">Dotknij wiersza, żeby go podświetlić. Niezamalowane kratki zostaw bez koloru.</p>
       <p class="paper-guide" id="pattern-paper" role="note"></p>
     </div>
