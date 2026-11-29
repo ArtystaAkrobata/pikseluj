@@ -8126,7 +8126,7 @@ const miniGames=(()=>{
    return {a:p[1].split('|').flatMap(row=>[...row].map(c=>Number(c)||0)),palette:['#ffffff',...p[2]]};
  }
  function pixels(id){
-   const w=work,recall=id==='recall'?recallSettings[level]:null,n=recall?recall.n:[8,10,12][level],{a:answer,palette}=recall?recallModel(level):model(n,id==='mirror');let chosen=1,remainingHints=recall?.hints||0,peeking=false;
+   const w=work,recall=id==='recall'?recallSettings[level]:null,n=recall?recall.n:[8,10,12][level],{a:answer,palette}=recall?recallModel(level):model(n,id==='mirror');let chosen=1,remainingHints=recall?.hints||0,peeking=null;
    let target=[],values=answer.slice(),shown=true,found=new Set();
    const colored=answer.map((v,i)=>v?i:-1).filter(i=>i>=0);
    if(id==='mirror'){target=answer.map((v,i)=>i%n>=n/2?i:-1).filter(i=>i>=0);}
@@ -8159,8 +8159,8 @@ const miniGames=(()=>{
    }
    function peek(){
      if(!recall||won||peeking||remainingHints<=0||w.token!==token||!current())return;
-     peeking=true;remainingHints--;w.area.replaceChildren(board(answer,false));
-     const close=()=>{if(!peeking||w.token!==token||!current())return;peeking=false;renderPaint();};
+     const peekId={};peeking=peekId;remainingHints--;w.area.replaceChildren(board(answer,false));
+     const close=()=>{if(peeking!==peekId||w.token!==token||!current())return;peeking=null;renderPaint();};
      w.area.append(button('Wróć do rysowania',close));w.status.textContent='Przypomnij sobie wzór – 4 s';
      setTimeout(close,4000);
    }
