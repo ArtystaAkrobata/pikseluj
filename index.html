@@ -1598,6 +1598,69 @@ body:has(#reader:not([hidden])) .site-header .brand{margin:0 auto}
 }
 }
 </style>
+<style id="reader-adventure-layout-v3">
+@media screen{
+body:has(#reader:not([hidden])) .site-header::before{content:none}
+body:has(#reader:not([hidden])) .site-header .topbar{
+ width:min(100%,650px);height:clamp(54px,15.5vw,97px);min-height:0;padding:0;
+ background:url('data:image/webp;base64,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') center top/100% auto no-repeat;
+ border-radius:0 0 15px 15px;overflow:hidden;
+}
+body:has(#reader:not([hidden])) .site-header .brand{opacity:0}
+#reader .reader-sidebar{min-width:0}
+#reader .back{margin-top:5px;margin-bottom:8px;min-height:34px;padding:5px 10px}
+#reader .reader-mission{margin-bottom:10px}
+#reader .reader-head{margin-bottom:6px}
+#reader .reader-tool-panel{margin-bottom:11px}
+#reader .reader-tools .tool-toggle{min-height:42px}
+#reader .reader-expand-note{margin-bottom:3px}
+#reader .reader-mission::after,#reader .reader-tool-panel::after,#reader .finish-strip::after{
+ top:-10px;right:-4px;transform:translateY(-3px)
+}
+#reader .reader-dialog-head .reader-ribbon{
+ background:linear-gradient(#ba5535,#873322 55%,#5f221b);
+}
+#reader-board-dialog .reader-dialog-head::before{
+ content:"";position:absolute;top:-3px;left:-3px;width:47px;height:30px;background:var(--leaf-art) center/contain no-repeat;z-index:2;pointer-events:none;transform:scaleX(-1)
+}
+#reader-board-dialog .reader-dialog-head{position:relative}
+@media (orientation:landscape) and (min-width:550px){
+ body:has(#reader:not([hidden])) .site-header .topbar{width:min(100%,500px);height:clamp(43px,8vh,70px);background-size:auto 100%}
+ #reader:not([hidden]){display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:10px;align-items:start;width:min(1180px,100% - 16px)}
+ #reader .reader-sidebar{grid-column:1;min-width:0}
+ #reader .reader-workspace{grid-column:2;display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-width:0}
+ #reader #finish-strip,#reader #dock{grid-column:1/-1}
+ #reader .reader-head h1{font-size:clamp(1.05rem,3vw,1.7rem)}
+ #reader .reader-head{gap:5px;padding:0}
+ #reader-preview{flex-basis:40px}
+ #reader .reader-badges{max-width:41%}
+ #reader .reader-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #reader .reader-tools .tool-toggle{font-size:.73rem;min-height:37px}
+ #reader .reader-tools .tool-toggle svg{width:17px;height:17px}
+ #reader .reader-ribbon{font-size:.85rem;min-height:29px;padding:4px 5px}
+ #reader .reader-workspace .legend ul{display:flex;flex-wrap:wrap}
+ #reader .reader-workspace .reader-board-panel .board{width:min(100%,max(125px,calc((var(--app-fit-height,100dvh) - 155px) * var(--reader-aspect,1) + 32px)));margin-inline:auto}
+ #reader .reader-workspace .reader-board-panel .board.zoomed{width:100%}
+ #reader .dock{padding:3px 4px 5px}
+ #reader .controls button{min-height:36px}
+ #reader .row-status{font-size:.75rem}
+ #reader-board-dialog{width:min(calc(100% - 14px),1100px);height:calc(var(--app-fit-height,100dvh) - 12px);max-height:calc(100dvh - 12px)}
+ #reader-board-dialog .reader-dialog-head .reader-ribbon{min-height:28px}
+ #reader-board-dialog #reader-dialog-close{min-height:32px}
+ #reader-dialog-content{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:5px;align-items:start}
+ #reader-dialog-content .board{width:min(100%,max(110px,calc((var(--app-fit-height,100dvh) - 146px) * var(--reader-aspect,1) + 30px)));margin-inline:auto;grid-column:1;grid-row:1/span 2}
+ #reader-dialog-content .board.reader-expanded-zoom{width:100%}
+ #reader-dialog-content .legend,#reader-dialog-content .row-guide{grid-column:2;margin:0 2px 6px}
+ #reader-dialog-content .legend h2{font-size:.86rem}
+ #reader-dialog-content .legend li{font-size:.7rem;padding:3px 5px}
+ #reader-dialog-content .legend i{width:13px;height:13px}
+}
+@media (orientation:landscape) and (min-height:600px) and (min-width:900px){
+ #reader{grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr)}
+ #reader .reader-workspace{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);gap:9px}
+}
+}
+</style>
 </head>
 <body>
 <header class="site-header" id="galeria">
@@ -2042,6 +2105,7 @@ body:has(#reader:not([hidden])) .site-header .brand{margin:0 auto}
     <p class="studio-feedback" id="monster-feedback" role="status"></p>
   </section>
   <section id="reader" class="reader" aria-labelledby="pattern-title" hidden>
+    <div class="reader-sidebar">
     <a href="#galeria" id="back" class="back"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4-6 6 6 6m-6-6h14"/></svg>Wróć do wzorów</a>
     <div class="reader-mission">
       <div class="reader-head"><span id="reader-preview" aria-hidden="true" hidden></span><h1 id="pattern-title" tabindex="-1"></h1><div class="reader-badges"><span id="reader-difficulty"></span><span id="pattern-size" class="size"></span></div></div>
@@ -2085,6 +2149,7 @@ body:has(#reader:not([hidden])) .site-header .brand{margin:0 auto}
     </section>
     <div id="mystery-result" class="mystery-result" hidden>
       <span>Tak wygląda rozwiązanie. Porównaj ze swoim zeszytem.</span><button id="restart-mystery" type="button">Zacznij od nowa</button>
+    </div>
     </div>
     <div class="reader-workspace">
       <div class="reader-board-panel" id="reader-board-panel">
@@ -4485,6 +4550,7 @@ function openPattern(pattern) {
   $('pattern-size').textContent = sizeText(pattern);
   $('pattern-paper').textContent = '📄 '+patternPaperInfo(pattern)+' · kratka 5 mm';
   $('pattern-size').setAttribute('aria-label',sizeLabel(pattern));
+  $('reader').style.setProperty('--reader-aspect',String(pattern.width/pattern.height));
   $('board').style.setProperty('--cols',pattern.width);
   $('columns').replaceChildren(el('span'));
   $('rows').replaceChildren();
