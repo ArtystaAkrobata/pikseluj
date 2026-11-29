@@ -2680,6 +2680,23 @@ body:has(#achievement-reward-dialog[open]){overflow:hidden}
 <style id="achievement-reward-replay">
 #achievements-screen .ach-replay-reward{font-size:.7rem;line-height:1.2;font-weight:800;color:#386520;background:transparent;border:0;padding:5px 3px;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 </style>
+<style id="piksel-music-style">
+#piksel-music-control{position:fixed;right:max(7px,env(safe-area-inset-right));top:max(7px,env(safe-area-inset-top));z-index:500;pointer-events:none}
+body.map-adventure-page #piksel-music-control,body.games-adventure-page #piksel-music-control{right:calc(max(7px,env(safe-area-inset-right)) + 48px)}
+#piksel-music-button{pointer-events:auto;display:grid;place-items:center;position:relative;width:35px;height:35px;min-height:0;padding:0;border:2px solid #edcd7c;border-radius:12px;background:linear-gradient(#fff0bd,#d7a24f);color:#623c21;box-shadow:0 2px #82501f;cursor:pointer}
+#piksel-music-button svg{width:21px;height:21px}
+#piksel-music-button.music-muted::after{content:"";position:absolute;left:5px;right:5px;top:15px;height:2px;background:#a52e32;transform:rotate(-44deg);box-shadow:0 0 1px #fff}
+#piksel-music-panel[hidden]{display:none}
+#piksel-music-panel{pointer-events:auto;position:absolute;right:0;top:43px;width:min(252px,calc(100vw - 72px));box-sizing:border-box;padding:12px;display:grid;gap:12px;background:linear-gradient(#fff7df,#f0d091);border:3px solid #d5a047;border-radius:16px;box-shadow:0 5px 18px #172f27a0;color:#56351f;font-size:.83rem;font-weight:700}
+#piksel-music-panel .music-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font:800 1rem DynaPuff,system-ui,sans-serif}
+#piksel-music-close{border:0;background:transparent;color:#693f24;font-size:1.35rem;line-height:1;padding:3px;cursor:pointer}
+#piksel-music-panel label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#piksel-music-panel input[type=checkbox]{width:21px;height:21px;accent-color:#8242b3}
+#piksel-music-panel input[type=range]{width:100%;margin:0;accent-color:#8242b3}
+#piksel-music-panel .music-volume{display:grid;gap:6px}
+#piksel-music-theme{font-size:.72rem;color:#785435}
+@media print{#piksel-music-control{display:none!important}}
+</style>
 </head>
 <body>
 <div id="pikseluj-launch-intro" aria-hidden="true">
@@ -2696,6 +2713,16 @@ body:has(#achievement-reward-dialog[open]){overflow:hidden}
     <span class="topnote"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="m8 1 2 4.5 5 .7-3.6 3.5.9 5L8 12.3l-4.3 2.4.8-5L1 6.2l5-.7z"/></svg>Pikselowa przygoda</span>
   </div>
 </header>
+<div id="piksel-music-control">
+ <button id="piksel-music-button" type="button" aria-label="Ustawienia muzyki" aria-expanded="false" aria-controls="piksel-music-panel" title="Muzyka i dźwięki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-3v13M9 9l12-3"/><ellipse cx="6" cy="18" rx="3" ry="3" fill="currentColor"/><ellipse cx="18" cy="15" rx="3" ry="3" fill="currentColor"/></svg></button>
+ <div id="piksel-music-panel" hidden>
+  <div class="music-head"><span>Muzyka i dźwięki</span><button type="button" id="piksel-music-close" aria-label="Zamknij ustawienia muzyki">×</button></div>
+  <label for="piksel-music-switch">Muzyka<input type="checkbox" id="piksel-music-switch" checked></label>
+  <div class="music-volume"><label for="piksel-music-volume">Głośność <output id="piksel-music-value">22%</output></label><input id="piksel-music-volume" type="range" min="0" max="100" step="1" value="22"></div>
+  <label for="piksel-music-effects">Dźwięki sukcesu<input type="checkbox" id="piksel-music-effects" checked></label>
+  <span id="piksel-music-theme">Magiczna kraina</span>
+ </div>
+</div>
 <main>
   <div id="gallery" class="wrap">
     <section class="reference-stage" id="adventure-reference" aria-label="Interaktywny ekran Pikseluj Adventure">
@@ -6519,6 +6546,7 @@ function showNextAchievementReward(){
  document.body.append(dialog);
  try{dialog.showModal();}catch{dialog.remove();scheduleAchievementReward(350);return;}
  achievementRewardDialog=dialog;
+ window.PikselujAudio?.effect('achievement');
  ok.focus({preventScroll:true});
  setTimeout(()=>confetti.remove(),1650);
 }
@@ -7503,6 +7531,7 @@ function showScreen(next) {
   }
   if (view === 'gallery' && next !== 'gallery') lastGalleryY = window.scrollY;
   view = next;
+  window.PikselujAudio?.setScreen(next);
   document.body.classList.toggle('ach-adventure-page',next==='achievements');
   document.body.classList.toggle('map-adventure-page',next==='map');
   document.body.classList.toggle('games-adventure-page',next==='games');
@@ -7980,6 +8009,7 @@ function showPixelSuccess(message,{detail='',actions=[],board=null}={}){
   card.append(buttons);
  }
  layer.append(confetti,card);document.body.append(layer);pixelSuccessLayer=layer;
+ window.PikselujAudio?.effect('success');
  if(board){
   pixelSuccessBoards=Array.isArray(board)?board:[board];
   for(const node of pixelSuccessBoards)node.classList.add('pixel-success-board');
@@ -8758,6 +8788,174 @@ const miniGames=(()=>{
   });
  })();
 
+/* Pikseluj original procedural score. All melodies authored for this app.
+   No recordings, external libraries, tracking or network requests. */
+(function(){
+ 'use strict';
+ const key='pikseluj/audio/v1';
+ const defaults={enabled:true,volume:22,effects:true};
+ let prefs={...defaults};
+ try{const p=JSON.parse(localStorage.getItem(key)||'{}');if(typeof p.enabled==='boolean')prefs.enabled=p.enabled;if(Number.isFinite(p.volume))prefs.volume=Math.max(0,Math.min(100,p.volume));if(typeof p.effects==='boolean')prefs.effects=p.effects;}catch{}
+ const tracks={
+  adventure:{name:'Magiczna kraina',bpm:76,chords:[[48,55,60,64,67],[45,52,57,60,64],[41,48,53,57,60],[43,50,55,59,62],[48,55,60,64,67],[52,55,59,64,67],[41,48,53,57,60],[43,50,55,59,62]],
+   tunes:[[72,null,76,79,null,76,74,null],[72,null,69,72,null,76,null,74],[72,null,69,65,null,69,72,null],[74,null,71,67,null,69,71,null],[76,null,79,84,null,81,79,null],[76,null,71,76,null,79,null,74],[72,null,77,81,null,77,76,null],[74,null,71,69,null,67,null,null]]},
+  drawing:{name:'Spokojne rysowanie',bpm:60,chords:[[50,57,62,65,69],[46,53,58,62,65],[41,48,53,57,60],[48,55,60,64,67],[50,57,62,65,69],[43,50,55,58,62],[46,53,58,62,65],[48,55,60,64,67]],
+   tunes:[[69,null,null,65,null,67,null,null],[65,null,null,62,null,65,null,null],[72,null,null,69,null,65,null,null],[67,null,null,64,null,62,null,null],[65,null,null,69,null,74,null,null],[70,null,null,67,null,62,null,null],[65,null,null,70,null,69,null,null],[67,null,null,64,null,null,null,null]]},
+  games:{name:'Pikselowa zabawa',bpm:92,chords:[[55,62,67,71,74],[52,59,64,67,71],[48,55,60,64,67],[50,57,62,66,69],[55,62,67,71,74],[48,55,60,64,67],[57,64,69,72,76],[50,57,62,66,69]],
+   tunes:[[79,null,76,74,71,null,74,null],[76,79,null,76,71,null,67,null],[72,null,76,79,76,null,72,null],[74,78,null,81,78,null,74,null],[71,null,74,79,81,null,79,null],[76,null,79,84,79,null,76,null],[72,76,null,81,76,null,72,null],[74,null,78,76,74,null,null,null]]}
+ };
+ let ctx=null,master=null,fx=null,bus=null,trackId='adventure',playingId='',nextTime=0,step=0,timer=0,unlocked=false,starting=false,hiddenEpoch=0;
+ const voices=new Set();
+ const midi=n=>440*Math.pow(2,(n-69)/12);
+ const control=()=>document.getElementById('piksel-music-button');
+ const panel=()=>document.getElementById('piksel-music-panel');
+ function save(){try{localStorage.setItem(key,JSON.stringify(prefs));}catch{}}
+ function ui(){
+  const b=control(),p=panel();if(!b||!p)return;
+  b.classList.toggle('music-muted',!prefs.enabled||prefs.volume===0);
+  b.setAttribute('aria-label',prefs.enabled?'Ustawienia muzyki — włączona':'Ustawienia muzyki — wyłączona');
+  document.getElementById('piksel-music-switch').checked=prefs.enabled;
+  document.getElementById('piksel-music-effects').checked=prefs.effects;
+  document.getElementById('piksel-music-volume').value=String(prefs.volume);
+  document.getElementById('piksel-music-value').textContent=prefs.volume+'%';
+  document.getElementById('piksel-music-theme').textContent=tracks[trackId].name;
+ }
+ function gainTo(node,value,seconds=.16){
+  if(!node||!ctx)return;const t=ctx.currentTime;
+  const g=node.gain;
+  if(typeof g.cancelAndHoldAtTime==='function')g.cancelAndHoldAtTime(t);
+  else{const current=g.value;g.cancelScheduledValues(t);g.setValueAtTime(current,t);}
+  g.linearRampToValueAtTime(value,t+seconds);
+ }
+ function createAudio(){
+  if(ctx)return true;
+  const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return false;
+  try{
+   ctx=new Audio();master=ctx.createGain();master.gain.value=0;
+   const compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-16;compressor.ratio.value=3;
+   master.connect(compressor);compressor.connect(ctx.destination);
+   fx=ctx.createGain();fx.gain.value=.65;fx.connect(master);
+   return true;
+  }catch{ctx=null;master=null;fx=null;return false;}
+ }
+ function note(dest,n,t,duration,amp,type='sine',attack=.035){
+  if(!ctx||!dest||n==null)return;
+  const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=midi(n);
+  const end=t+Math.max(duration,attack+.03);
+  g.gain.setValueAtTime(.0001,t);
+  g.gain.exponentialRampToValueAtTime(Math.max(.0002,amp),t+attack);
+  g.gain.exponentialRampToValueAtTime(.0001,end);
+  o.connect(g);g.connect(dest);voices.add(o);
+  o.onended=()=>{voices.delete(o);o.disconnect();g.disconnect();};
+  o.start(t);o.stop(end+.015);
+ }
+ function clearSchedule(){
+  if(timer){clearInterval(timer);timer=0;}
+ }
+ function retireBus(fade=.65){
+  if(!bus)return;
+  const old=bus;bus=null;gainTo(old,0,fade);
+  setTimeout(()=>{try{old.disconnect();}catch{}},Math.ceil(fade*1000)+100);
+ }
+ function stopMusic(){
+  clearSchedule();retireBus(.18);playingId='';
+  gainTo(master,0,.15);
+ }
+ function schedule(){
+  if(!ctx||ctx.state!=='running'||!bus||!prefs.enabled||document.hidden)return;
+  const tr=tracks[playingId],beat=60/tr.bpm,eighth=beat/2;
+  if(nextTime<ctx.currentTime-.05)nextTime=ctx.currentTime+.03;
+  while(nextTime<ctx.currentTime+.24){
+   const bar=Math.floor(step/8)%tr.chords.length,k=step%8,ch=tr.chords[bar],mel=tr.tunes[bar][k],t=nextTime;
+   // Soft sustained harmony, lightly plucked bass and upper notes.
+   if(k===0){
+    note(bus,ch[0],t,beat*3.65,.10,'sine',.17);
+    for(const n of ch.slice(2,5))note(bus,n,t,beat*3.7,.035,'sine',.42);
+   }
+   if(k%2===0&&trackId!=='drawing')note(bus,ch[[2,3,4,3][k/2]],t,beat*1.12,.065,'triangle',.04);
+   if(trackId==='drawing'&&(k===2||k===6))note(bus,ch[k===2?2:3],t,beat*1.7,.05,'sine',.07);
+   if(mel!=null){
+    const len=trackId==='drawing'?beat*1.65:beat*.95;
+    note(bus,mel,t,len,.12,'sine',.045);
+    note(bus,mel+12,t,Math.min(.48,len),.019,'sine',.022);
+    if(trackId==='games')note(bus,mel,t,beat*.36,.025,'triangle',.025);
+   }
+   step=(step+1)%(tr.chords.length*8);nextTime+=eighth;
+  }
+ }
+ function startTrack(){
+  if(!ctx||ctx.state!=='running'||!prefs.enabled||document.hidden)return;
+  gainTo(master,prefs.volume/100,.25);
+  if(playingId===trackId&&bus&&timer)return;
+  clearSchedule();retireBus(.75);
+  bus=ctx.createGain();bus.gain.value=0;bus.connect(master);gainTo(bus,.72,.85);
+  playingId=trackId;step=0;nextTime=ctx.currentTime+.08;schedule();timer=setInterval(schedule,100);
+ }
+ async function activate(){
+  if(!prefs.enabled||document.hidden||starting)return;
+  if(!createAudio()){ui();return;}
+  starting=true;
+  const epoch=hiddenEpoch;
+  try{
+   if(ctx.state!=='running')await ctx.resume();
+   if(ctx.state==='running'&&!document.hidden&&epoch===hiddenEpoch){unlocked=true;startTrack();}
+  }catch{}finally{starting=false;}
+ }
+ function suspend(){
+  hiddenEpoch++;stopMusic();
+  if(ctx){
+   for(const v of voices){try{v.stop();}catch{}}
+   if(ctx.state==='running')void ctx.suspend().catch(()=>{});
+  }
+ }
+ function setScreen(screen){
+  const next=screen==='games'?'games':['reader','magic','editor','monster'].includes(screen)?'drawing':'adventure';
+  if(next!==trackId){trackId=next;if(unlocked&&prefs.enabled)startTrack();}
+  ui();
+  const p=panel();if(p&&!p.hidden)closePanel();
+ }
+ function effect(kind){
+  if(!prefs.enabled||!prefs.effects||prefs.volume===0||!ctx||ctx.state!=='running'||document.hidden)return;
+  const t=ctx.currentTime+.025;
+  const notes=kind==='achievement'?[72,76,79,84,88]:[72,76,79,84];
+  notes.forEach((n,i)=>note(fx,n,t+i*.115,.65,.14,'sine',.025));
+ }
+ function closePanel(){
+  panel().hidden=true;control().setAttribute('aria-expanded','false');
+ }
+ function init(){
+  const b=control(),p=panel();if(!b||!p)return;
+  ui();
+  b.addEventListener('click',()=>{
+   p.hidden=!p.hidden;b.setAttribute('aria-expanded',String(!p.hidden));
+   if(!p.hidden&&prefs.enabled)void activate();
+  });
+  document.getElementById('piksel-music-close').addEventListener('click',closePanel);
+  document.getElementById('piksel-music-switch').addEventListener('change',e=>{
+   prefs.enabled=e.target.checked;save();ui();
+   if(prefs.enabled)void activate();else stopMusic();
+  });
+  document.getElementById('piksel-music-effects').addEventListener('change',e=>{prefs.effects=e.target.checked;save();});
+  document.getElementById('piksel-music-volume').addEventListener('input',e=>{
+   prefs.volume=Number(e.target.value);save();ui();
+   if(prefs.enabled){gainTo(master,prefs.volume/100);void activate();}
+  });
+  // Browsers require a real gesture before playback. No repeated prompts.
+  function gesture(e){
+   if(e.isTrusted&&prefs.enabled&&(!unlocked||ctx?.state!=='running'))void activate();
+  }
+  document.addEventListener('pointerup',gesture,{passive:true,capture:true});
+  document.addEventListener('click',gesture,true);
+  document.addEventListener('keydown',gesture,true);
+  document.addEventListener('pointerdown',e=>{if(!p.hidden&&!p.contains(e.target)&&!b.contains(e.target))closePanel();},{passive:true});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!p.hidden)closePanel();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else if(unlocked&&prefs.enabled)void activate();});
+  window.addEventListener('pagehide',suspend);
+  window.addEventListener('pageshow',()=>{if(unlocked&&prefs.enabled)void activate();});
+ }
+ window.PikselujAudio={init,setScreen,effect};
+})();
+window.PikselujAudio.init();
 initialAppHistory();
 route();
 restoreAchievementRewards();
