@@ -2694,7 +2694,13 @@ body.map-adventure-page #piksel-music-control,body.games-adventure-page #piksel-
 #piksel-music-panel input[type=checkbox]{width:21px;height:21px;accent-color:#8242b3}
 #piksel-music-panel input[type=range]{width:100%;margin:0;accent-color:#8242b3}
 #piksel-music-panel .music-volume{display:grid;gap:6px}
-#piksel-music-theme{font-size:.72rem;color:#785435}
+#piksel-music-panel{max-height:calc(var(--app-visible-height,100dvh) - 62px);overflow-y:auto;overscroll-behavior:contain}
+#piksel-music-panel .music-track-picker{display:grid;gap:6px;border-top:1px solid #d5a04780;padding-top:8px}
+#piksel-music-panel .music-track-picker button{display:grid;grid-template-columns:20px minmax(0,1fr) 16px;align-items:center;text-align:left;gap:5px;width:100%;min-height:37px;padding:5px 8px;border:2px solid #d7ad62;border-radius:10px;background:linear-gradient(#fff9e4,#f3d9a1);color:#623c21;font:inherit;line-height:1.2;cursor:pointer}
+#piksel-music-panel .music-track-picker button[aria-pressed=true]{background:linear-gradient(#bb78db,#8b40ad 55%,#6b298f);color:#fff8e7;border-color:#f5cf7a;box-shadow:0 2px #704024}
+#piksel-music-panel .music-selected{visibility:hidden;text-align:center}
+#piksel-music-panel button[aria-pressed=true] .music-selected{visibility:visible}
+@media(orientation:landscape) and (max-height:480px){#piksel-music-panel{gap:7px;padding:8px}#piksel-music-panel .music-track-picker{gap:4px;padding-top:5px}#piksel-music-panel .music-track-picker button{min-height:32px}}
 @media print{#piksel-music-control{display:none!important}}
 </style>
 </head>
@@ -2720,7 +2726,12 @@ body.map-adventure-page #piksel-music-control,body.games-adventure-page #piksel-
   <label for="piksel-music-switch">Muzyka<input type="checkbox" id="piksel-music-switch" checked></label>
   <div class="music-volume"><label for="piksel-music-volume">Głośność <output id="piksel-music-value">22%</output></label><input id="piksel-music-volume" type="range" min="0" max="100" step="1" value="22"></div>
   <label for="piksel-music-effects">Dźwięki sukcesu<input type="checkbox" id="piksel-music-effects" checked></label>
-  <span id="piksel-music-theme">Magiczna kraina</span>
+  <div class="music-track-picker" role="group" aria-label="Wybierz melodię">
+   <strong>Wybierz melodię</strong>
+   <button type="button" data-music-track="adventure" aria-pressed="false"><span aria-hidden="true">✨</span><span>Magiczna kraina</span><span class="music-selected" aria-hidden="true">✓</span></button>
+   <button type="button" data-music-track="games" aria-pressed="true"><span aria-hidden="true">🎵</span><span>Wesołe piksele</span><span class="music-selected" aria-hidden="true">✓</span></button>
+   <button type="button" data-music-track="drawing" aria-pressed="false"><span aria-hidden="true">🌿</span><span>Leśna przygoda</span><span class="music-selected" aria-hidden="true">✓</span></button>
+  </div>
  </div>
 </div>
 <main>
@@ -8793,18 +8804,18 @@ const miniGames=(()=>{
 (function(){
  'use strict';
  const key='pikseluj/audio/v1';
- const defaults={enabled:true,volume:22,effects:true};
+ const defaults={enabled:true,volume:22,effects:true,track:'games'};
  let prefs={...defaults};
- try{const p=JSON.parse(localStorage.getItem(key)||'{}');if(typeof p.enabled==='boolean')prefs.enabled=p.enabled;if(Number.isFinite(p.volume))prefs.volume=Math.max(0,Math.min(100,p.volume));if(typeof p.effects==='boolean')prefs.effects=p.effects;}catch{}
+ try{const p=JSON.parse(localStorage.getItem(key)||'{}');if(typeof p.enabled==='boolean')prefs.enabled=p.enabled;if(Number.isFinite(p.volume))prefs.volume=Math.max(0,Math.min(100,p.volume));if(typeof p.effects==='boolean')prefs.effects=p.effects;if(['adventure','games','drawing'].includes(p.track))prefs.track=p.track;}catch{}
  const tracks={
   adventure:{name:'Magiczna kraina',bpm:88,chords:[[48,55,60,64,67],[45,52,57,60,64],[41,48,53,57,60],[43,50,55,59,62],[48,55,60,64,67],[52,55,59,64,67],[41,48,53,57,60],[43,50,55,59,62]],
    tunes:[[72,null,76,79,null,76,74,null],[72,null,69,72,null,76,null,74],[72,null,69,65,null,69,72,null],[74,null,71,67,null,69,71,null],[76,null,79,84,null,81,79,null],[76,null,71,76,null,79,null,74],[72,null,77,81,null,77,76,null],[74,null,71,69,null,67,null,null]]},
-  drawing:{name:'Spokojne rysowanie',bpm:80,chords:[[48,55,60,64,67],[43,50,55,59,62],[45,52,57,60,64],[41,48,53,57,60],[48,55,60,64,67],[41,48,53,57,60],[43,50,55,59,62],[48,55,60,64,67]],
+  drawing:{name:'Leśna przygoda',bpm:80,chords:[[48,55,60,64,67],[43,50,55,59,62],[45,52,57,60,64],[41,48,53,57,60],[48,55,60,64,67],[41,48,53,57,60],[43,50,55,59,62],[48,55,60,64,67]],
    tunes:[[76,null,79,81,79,null,76,null],[74,null,71,74,79,null,74,null],[72,null,76,79,76,null,72,null],[69,null,72,77,76,null,72,null],[76,79,null,84,81,null,79,null],[77,null,81,79,76,null,72,null],[74,null,79,77,74,null,71,null],[72,null,76,79,72,null,null,null]]},
-  games:{name:'Pikselowa zabawa',bpm:100,chords:[[55,62,67,71,74],[52,59,64,67,71],[48,55,60,64,67],[50,57,62,66,69],[55,62,67,71,74],[48,55,60,64,67],[57,64,69,72,76],[50,57,62,66,69]],
+  games:{name:'Wesołe piksele',bpm:100,chords:[[55,62,67,71,74],[52,59,64,67,71],[48,55,60,64,67],[50,57,62,66,69],[55,62,67,71,74],[48,55,60,64,67],[57,64,69,72,76],[50,57,62,66,69]],
    tunes:[[79,null,76,74,71,null,74,null],[76,79,null,76,71,null,67,null],[72,null,76,79,76,null,72,null],[74,78,null,81,78,null,74,null],[71,null,74,79,81,null,79,null],[76,null,79,84,79,null,76,null],[72,76,null,81,76,null,72,null],[74,null,78,76,74,null,null,null]]}
  };
- let ctx=null,master=null,fx=null,bus=null,trackId='adventure',playingId='',nextTime=0,step=0,timer=0,unlocked=false,starting=false,hiddenEpoch=0;
+ let ctx=null,master=null,fx=null,bus=null,trackId=prefs.track,playingId='',nextTime=0,step=0,timer=0,unlocked=false,starting=false,hiddenEpoch=0;
  const voices=new Set(),retiredBuses=new Set(),gainRamps=new WeakMap();
  const midi=n=>440*Math.pow(2,(n-69)/12);
  const control=()=>document.getElementById('piksel-music-button');
@@ -8818,7 +8829,9 @@ const miniGames=(()=>{
   document.getElementById('piksel-music-effects').checked=prefs.effects;
   document.getElementById('piksel-music-volume').value=String(prefs.volume);
   document.getElementById('piksel-music-value').textContent=prefs.volume+'%';
-  document.getElementById('piksel-music-theme').textContent=tracks[trackId].name;
+  for(const button of p.querySelectorAll('[data-music-track]')){
+   button.setAttribute('aria-pressed',String(button.dataset.musicTrack===trackId));
+  }
  }
  function gainTo(node,value,seconds=.16){
   if(!node||!ctx)return;const t=ctx.currentTime;
@@ -8900,7 +8913,7 @@ const miniGames=(()=>{
  function startTrack(){
   if(!ctx||ctx.state!=='running'||!prefs.enabled||document.hidden)return;
   if(playingId===trackId&&bus&&timer)return;
-  // Keep the master gain steady when changing screens and crossfade tracks.
+  // Keep the master gain steady when explicitly selecting another melody.
   if(!bus)gainTo(master,prefs.volume/100,.30);
   clearSchedule();retireBus(1.20);collectRetired();
   bus=ctx.createGain();bus.gain.value=0;bus.connect(master);gainTo(bus,.72,1.20);
@@ -8954,6 +8967,17 @@ const miniGames=(()=>{
    prefs.volume=Number(e.target.value);save();ui();
    if(prefs.enabled){gainTo(master,prefs.volume/100);void activate();}
   });
+  for(const button of p.querySelectorAll('[data-music-track]')){
+   button.addEventListener('click',()=>{
+    const chosen=button.dataset.musicTrack;
+    if(!Object.hasOwn(tracks,chosen)||chosen===trackId)return;
+    trackId=chosen;prefs.track=chosen;save();ui();
+    if(prefs.enabled){
+     if(ctx?.state==='running')startTrack();
+     else void activate();
+    }
+   });
+  }
   // Browsers require a real gesture before playback. No repeated prompts.
   function gesture(e){
    if(e.isTrusted&&prefs.enabled&&(!unlocked||ctx?.state!=='running'))void activate();
