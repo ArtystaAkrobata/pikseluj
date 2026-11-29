@@ -7761,7 +7761,7 @@ const miniGames=(()=>{
    work.result.append(b,controls);
  }
  function memory(){
-   const w=work,n=[4,6,8][level],selected=shuffle(pool).slice(0,n),cards=shuffle([...selected,...selected]);let first=null,busy=false,pairs=0,moves=0;
+   const w=work,n=[6,8,10][level],selected=shuffle(pool).slice(0,n),cards=shuffle([...selected,...selected]);let first=null,busy=false,pairs=0,moves=0;
    const board=el('div','mg-board mg-memory');board.style.setProperty('--mg-cols',level===0?4:level===1?4:4);w.area.append(board);
    const update=()=>w.status.textContent='Pary: '+pairs+' / '+n+' · ruchy: '+moves;update();
    cards.forEach((p,i)=>{
