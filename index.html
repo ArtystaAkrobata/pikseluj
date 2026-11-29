@@ -1351,6 +1351,89 @@ body.reference-ready:has(#gallery:not([hidden]):not(.adventure-explore) .referen
   }
 }
 </style>
+<style id="reader-adventure-v1">
+@media screen{
+body:has(#reader:not([hidden])){background:#123d35 url('./assets/map-enchanted-forest.svg?v=1') center/cover fixed no-repeat!important}
+body:has(#reader:not([hidden])) .site-header .topbar{min-height:0;padding:13px 0 8px}
+body:has(#reader:not([hidden])) .site-header .brand{font-family:DynaPuff,system-ui,sans-serif;font-size:clamp(1.65rem,6vw,2.4rem);padding:4px 19px 8px}
+#reader{--bg:#173d35;--reader-paper:linear-gradient(145deg,#fff5d5ed,#f8dca9e8),url('./assets/ach-paper-texture.webp') center/cover;--reader-edge:#b77c35;--reader-shadow:#73421e;--violet:#8238b6;--deep:#54266d;--muted:#71502e;color:#512d19;width:min(760px,100% - 18px);padding:8px 0 5px}
+#reader .back{display:inline-flex;align-items:center;gap:6px;color:#fff4ce;text-decoration:none;background:linear-gradient(#b9793b,#824620);border:1.5px solid #edc373;border-radius:12px;padding:7px 12px;box-shadow:0 3px #502d19;font-family:DynaPuff,system-ui,sans-serif;font-size:.8rem;margin:0 0 9px}
+#reader .reader-mission,#reader .reader-tool-panel,#reader .reader-board-panel,#reader .legend,#reader .finish-strip,#reader .row-guide,#reader .print-panel,#reader .mystery-result{
+  background:var(--reader-paper);border:3px solid var(--reader-edge);border-radius:17px;box-shadow:inset 0 0 0 2px #fff3cc,0 3px var(--reader-shadow),0 5px 9px #0b2d2880;padding:10px;margin:0 0 13px;min-width:0;
+}
+#reader .reader-head{align-items:center;gap:8px;margin:0 0 9px}
+#reader .reader-head h1{font-family:DynaPuff,system-ui,sans-serif;color:#52221e;font-size:clamp(1.18rem,5.1vw,2.1rem);letter-spacing:-.05em;flex:1}
+#reader-preview{display:grid;place-items:center;flex:0 0 clamp(42px,12vw,70px);aspect-ratio:1;background:#fff9e6;border:2px solid #b88745;border-radius:9px;box-shadow:0 2px #9b6530;overflow:hidden;padding:4px}
+#reader-preview svg{width:100%;height:100%}
+#reader .reader-badges{display:grid;gap:4px;justify-items:stretch;max-width:37%;flex:none;text-align:center}
+#reader-difficulty{display:block;color:#fff7d9;background:linear-gradient(#c17cee,#8234b7 65%,#602482);border:1px solid #a36939;border-radius:10px;padding:3px 6px;font:800 clamp(.6rem,2.5vw,.9rem) DynaPuff,system-ui,sans-serif;box-shadow:0 2px #753e79}
+#reader-difficulty::before{content:'★ ';color:#ffe278}
+#reader .reader-head .size{font-size:clamp(.6rem,2.6vw,.83rem);font-weight:800;color:#59331d;background:#fff4d6;border:1px solid #c89751;border-radius:9px;padding:3px 5px;white-space:normal}
+#reader .instructions{font-size:.83rem;color:#573a28;margin:0 0 7px;line-height:1.4}
+#reader .paper-guide{margin:0;padding:6px 8px;background:#fff4d7;border:1px solid #cb9a58;border-radius:8px;color:#674024;font-size:.78rem}
+#reader .reader-ribbon{display:flex;align-items:center;justify-content:center;gap:8px;font:800 clamp(.87rem,3.8vw,1.22rem) DynaPuff,system-ui,sans-serif;line-height:1.2;color:#fff5d9;text-shadow:0 2px #542e24;background:linear-gradient(#b46bcb,#8236a5 58%,#68247f);border:2px solid #d6a04e;border-radius:11px;box-shadow:0 2px #784421,inset 0 1px #eac1f2;padding:6px 8px;margin:0 0 9px}
+#reader .reader-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0}
+#reader .reader-tools .tool-toggle,#reader .reader-tools .action,#reader .finish-actions .action,#reader .finish-photo-buttons button,#reader .controls button,#reader-dialog-close,#reader .reader-zoom-bar button{
+ --top:#c89aef;--mid:#9652cf;--bottom:#682c9e;--shade:#57286e;
+ display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:40px;padding:5px 6px;border:2px solid #f1cb80;border-radius:11px;background:linear-gradient(var(--top),var(--mid) 47%,var(--bottom));box-shadow:0 3px var(--shade),inset 0 1px #ffffff90;color:#fff9ee;font-weight:850;font-size:.75rem;line-height:1.16;text-shadow:0 1px var(--shade);text-align:center;white-space:normal;text-decoration:none
+}
+#reader .reader-tools .tool-toggle svg{width:18px;height:18px}
+#reader :is(#count-toggle,#finish-design,#reader-campaign-next,#next,#reveal){--top:#a4e45b;--mid:#56ad2f;--bottom:#2f791e;--shade:#24551c}
+#reader :is(#wake-toggle,#finish-photo-camera,#finish-photo-gallery){--top:#9de5ff;--mid:#35abeb;--bottom:#1277b7;--shade:#175376}
+#reader :is(#print-toggle,#reader-album,#reader-dialog-close){--top:#ffe8a0;--mid:#eeb45b;--bottom:#b87730;--shade:#875019;color:#542f1d;text-shadow:0 1px #ffe2a8}
+#reader .tool-toggle[aria-pressed="true"],#reader .tool-toggle[aria-expanded="true"]{outline:2px solid #6fce3a;outline-offset:1px}
+#reader .reader-tools .action{grid-column:1/-1}
+#reader .reader-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:start}
+#reader .reader-board-panel{padding:7px;min-width:0}
+#reader .reader-expand{width:100%;justify-content:space-between;cursor:pointer;background:linear-gradient(#a65d31,#824422 60%,#653319);margin:0 0 3px}
+#reader .reader-expand-icon{font-size:1.25rem;color:#fff4bd}
+#reader .reader-expand-note{font-size:.68rem;font-weight:700;color:#81522c;text-align:center;margin:0 0 5px}
+#reader .board{background:#fffaf0;border:1px solid #d5b67b;box-shadow:none;padding:5px 5px 7px;border-radius:10px;--label:1.35rem;--grid-line:#ccc8d1;--violet:#8238b6;--muted:#61452f;min-width:0}
+#reader .row-label,#reader .column-guide{font-weight:800;color:#604329}
+#reader .grid-row[aria-pressed="true"] .row-label{color:white}
+#reader .legend h2,#reader .finish-strip strong,#reader .row-guide h2{font:800 .95rem DynaPuff,system-ui,sans-serif;color:#64321c}
+#reader .legend li{background:#fff6e2;border:1px solid #c69b62;border-radius:10px;color:#53331f;font-size:.78rem;font-weight:700;padding:5px 8px}
+#reader .legend i{width:16px;height:16px}
+#reader .pattern-credit{font-size:.67rem;color:#775332;overflow-wrap:anywhere}
+#reader .finish-strip{display:grid;gap:10px;color:#5a3622}
+#reader .finish-strip>div:first-child strong{font-size:1.06rem;margin-bottom:4px}
+#reader .finish-strip span{color:#684729}
+#reader .finish-actions{display:flex;flex-wrap:wrap;gap:7px}
+#reader .finish-actions .action{flex:1 1 105px}
+#reader .finish-actions #reader-campaign-next{flex-basis:100%}
+#reader .finish-photo-options{border-top:1px solid #cea164;padding-top:10px;margin-top:3px}
+#reader .finish-photo-label{font-weight:850;color:#64321c}
+#reader :is(button,.action):disabled{opacity:.6;cursor:default;filter:saturate(.6)}
+#reader .wake-status,#reader .zoom-hint{background:#fff3d4;color:#633b23;border-radius:8px;padding:6px}
+#reader .dock{background:linear-gradient(#ca9050,#884a26);border:2px solid #dcb06a;border-radius:14px;padding:5px 5px max(5px,env(safe-area-inset-bottom));box-shadow:0 -2px 8px #0d2b2680;margin:0;z-index:5}
+#reader .controls{background:none;border:0;box-shadow:none;padding:0;gap:5px;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+#reader .row-status{background:#fff1cf;border:1px solid #bf8c49;border-radius:9px;color:#58301d;padding:7px 5px;font:800 clamp(.63rem,2.6vw,.86rem) DynaPuff,system-ui,sans-serif}
+#reader .controls :is(#next,#reveal):enabled{background:linear-gradient(#a4e45b,#56ad2f 47%,#2f791e);border-color:#f1cb80}
+#reader .controls button:disabled{background:linear-gradient(#e0cbe8,#b59cbe);border-color:#dcc3a9;color:#5c4267;text-shadow:none}
+#reader .mystery-reader .row-guide{padding:10px}
+@media(min-width:650px){#reader{width:min(980px,100% - 26px)}#reader .reader-tools{grid-template-columns:repeat(4,minmax(0,1fr))}#reader .reader-workspace{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);gap:10px}#reader .reader-board-panel[hidden]+.legend{grid-column:1/-1}#reader .reader-workspace .legend ul{display:grid;grid-template-columns:1fr}}
+/* Modal is inside the existing app viewport; never uses Fullscreen API. */
+#reader-board-dialog{position:fixed;inset:0;margin:auto;width:min(100% - 12px,930px);max-width:calc(100% - 12px);height:min(100% - 12px,var(--app-fit-height,100dvh) - 12px);max-height:calc(100dvh - 12px);padding:8px;border:3px solid #c28a3b;border-radius:18px;background:linear-gradient(#fff4d7,#f6d69d);color:#542e1b;box-shadow:0 0 0 2px #ffeab5,0 10px 35px #0c211bbb;overflow:hidden}
+#reader-board-dialog[open]{display:flex;flex-direction:column;gap:6px}
+#reader-board-dialog::backdrop{background:#061e1ad4;backdrop-filter:blur(3px)}
+body:has(#reader-board-dialog[open]){overflow:hidden}
+#reader .reader-dialog-head{display:flex;gap:6px;align-items:center}
+#reader .reader-dialog-head .reader-ribbon{flex:1;margin:0;background:linear-gradient(#ad6334,#783b20)}
+#reader #reader-dialog-close{min-width:42px;font-size:1.1rem}
+#reader-dialog-content{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain}
+#reader-dialog-content .board{width:100%;overflow-x:auto;margin:0 0 6px;padding:4px;--label:1.45rem}
+#reader-dialog-content .board .grid-sheet{width:var(--reader-zoom-width,100%);min-width:100%}
+#reader-dialog-content .board.reader-expanded-zoom :is(.row-label,.column-guide span:first-child){position:sticky;left:0;z-index:2;background:#fffaf0}
+#reader-dialog-content .board.reader-expanded-zoom .grid-row[aria-pressed="true"] .row-label{background:#8238b6;color:#fff}
+#reader-dialog-content .legend,#reader-dialog-content .row-guide{margin:6px 2px 8px;padding:8px}
+#reader .reader-zoom-bar{display:flex;align-items:center;gap:5px;flex-shrink:0;background:#fbeac5;border:1px solid #cda163;border-radius:10px;padding:4px}
+#reader .reader-zoom-bar button{min-width:36px;min-height:34px;font-size:1.1rem}
+#reader .reader-zoom-bar input{flex:1;width:0;min-width:35px;accent-color:#8739b9}
+#reader-zoom-value{font-size:.7rem;font-weight:800;min-width:34px;text-align:center}
+#reader-dialog-dock{flex:none}
+#reader-dialog-dock .dock{position:static}
+}
+</style>
 </head>
 <body>
 <header class="site-header" id="galeria">
@@ -1796,15 +1879,20 @@ body.reference-ready:has(#gallery:not([hidden]):not(.adventure-explore) .referen
   </section>
   <section id="reader" class="reader" aria-labelledby="pattern-title" hidden>
     <a href="#galeria" id="back" class="back"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4-6 6 6 6m-6-6h14"/></svg>Wróć do wzorów</a>
-    <div class="reader-head"><h1 id="pattern-title" tabindex="-1"></h1><span id="pattern-size" class="size"></span></div>
-    <p class="instructions" id="instructions">Dotknij wiersza, żeby go podświetlić. Niezamalowane kratki zostaw bez koloru.</p>
-    <p class="paper-guide" id="pattern-paper" role="note"></p>
-    <div class="reader-tools">
+    <div class="reader-mission">
+      <div class="reader-head"><span id="reader-preview" aria-hidden="true" hidden></span><h1 id="pattern-title" tabindex="-1"></h1><div class="reader-badges"><span id="reader-difficulty"></span><span id="pattern-size" class="size"></span></div></div>
+      <p class="instructions" id="instructions">Dotknij wiersza, żeby go podświetlić. Niezamalowane kratki zostaw bez koloru.</p>
+      <p class="paper-guide" id="pattern-paper" role="note"></p>
+    </div>
+    <div class="reader-tool-panel">
+      <h2 class="reader-ribbon">✦ Narzędzia podróżnika ✦</h2>
+      <div class="reader-tools">
       <button id="count-toggle" type="button" class="tool-toggle" aria-controls="row-guide palette" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 3h14v12H2zM2 7h14M2 11h14M7 3v12M11 3v12"/></svg>Policz kratki</button>
       <button id="wake-toggle" type="button" class="tool-toggle" aria-describedby="wake-status" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="5" y="1.5" width="8" height="15" rx="1.4"/><path d="M8 13.8h2M1.5 6l1 1M16.5 6l-1 1"/></svg>Nie wygaszaj ekranu</button>
       <button id="zoom-toggle" type="button" class="tool-toggle" aria-controls="board" aria-pressed="false" hidden><svg aria-hidden="true" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7.4" cy="7.4" r="4.9"/><path d="m11 11 4 4M7.4 5.3v4.2M5.3 7.4h4.2"/></svg>Powiększ kratki</button>
       <button id="print-toggle" type="button" class="tool-toggle" aria-expanded="false" aria-controls="print-panel"><svg aria-hidden="true" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M5 6V2h8v4m0 7h3V7H2v6h3m0-2h8v5H5zM13 9h1"/></svg>Drukuj / PDF</button>
       <a href="#moje" id="reader-edit" class="action" hidden>Edytuj wzór</a>
+      </div>
     </div>
     <section id="print-panel" class="print-panel" aria-labelledby="print-title" hidden>
       <h2 id="print-title">Arkusz do zeszytu</h2>
@@ -1834,16 +1922,22 @@ body.reference-ready:has(#gallery:not([hidden]):not(.adventure-explore) .referen
     <div id="mystery-result" class="mystery-result" hidden>
       <span>Tak wygląda rozwiązanie. Porównaj ze swoim zeszytem.</span><button id="restart-mystery" type="button">Zacznij od nowa</button>
     </div>
+    <div class="reader-workspace">
+      <div class="reader-board-panel" id="reader-board-panel">
+        <button type="button" class="reader-ribbon reader-expand" id="reader-expand" aria-haspopup="dialog" aria-controls="reader-board-dialog" aria-expanded="false"><span>✦ Plansza rysowania</span><span class="reader-expand-icon" aria-hidden="true">⛶</span></button>
+        <div class="reader-expand-note" id="reader-expand-note">Dotknij nagłówka, aby powiększyć</div>
     <div id="board" class="board" role="group" aria-label="Wzór do odrysowania" aria-describedby="instructions">
       <div class="grid-sheet">
         <div id="columns" class="column-guide" aria-hidden="true"></div>
         <div id="rows"></div>
       </div>
     </div>
+      </div>
     <section class="legend" aria-labelledby="legend-title">
       <h2 id="legend-title">Przygotuj kredki</h2><ul id="palette"></ul>
       <p id="pattern-credit" class="pattern-credit" hidden></p>
     </section>
+    </div>
     <div class="finish-strip" id="finish-strip" hidden>
       <div><strong>Gotowe w zeszycie?</strong><span id="finish-status" role="status">Dodaj ten wzór do swojego albumu.</span></div>
       <div class="finish-actions">
@@ -1869,6 +1963,12 @@ body.reference-ready:has(#gallery:not([hidden]):not(.adventure-explore) .referen
         <button id="reveal" type="button" hidden>Pokaż rozwiązanie</button>
       </div>
     </div>
+    <dialog id="reader-board-dialog" aria-labelledby="reader-dialog-title">
+      <div class="reader-dialog-head"><h2 id="reader-dialog-title" class="reader-ribbon">⛶ Plansza rysowania</h2><button id="reader-dialog-close" type="button" aria-label="Zamknij powiększoną planszę">✕</button></div>
+      <div id="reader-dialog-content"></div>
+      <div class="reader-zoom-bar"><button type="button" id="reader-zoom-minus" aria-label="Zmniejsz kratki">−</button><input id="reader-zoom-slider" aria-label="Powiększenie planszy" type="range" min="100" max="300" step="25" value="100"><output id="reader-zoom-value">100%</output><button type="button" id="reader-zoom-plus" aria-label="Powiększ kratki">+</button><button type="button" id="reader-zoom-reset" aria-label="Dopasuj całą planszę">⛶</button></div>
+      <div id="reader-dialog-dock"></div>
+    </dialog>
   </section>
   <noscript><p class="wrap">Żeby wybrać wzór i podświetlać wiersze, włącz JavaScript w przeglądarce.</p></noscript>
 </main>
@@ -4050,13 +4150,18 @@ function syncReaderMode() {
     : solution ? 'Udało się odkryć tajemniczy obrazek!' : 'Dotknij wiersza, żeby go podświetlić. Niezamalowane kratki zostaw bez koloru.';
   $('count-toggle').hidden = isMystery;
   $('count-toggle').setAttribute('aria-pressed',String(showCount));
-  $('zoom-toggle').hidden = isMystery || activePattern.width < 18;
+  $('zoom-toggle').hidden = isMystery;
   $('print-toggle').hidden = isMystery;
   $('reader-edit').hidden = !activePattern.own;
   $('mystery-progress').hidden = !concealed;
   $('guide-help').hidden = !concealed;
   $('mystery-result').hidden = !solution;
   $('board').hidden = concealed;
+  $('reader-board-panel').hidden = concealed;
+  $('reader-preview').hidden = concealed;
+  $('reader-preview').replaceChildren();
+  if(!concealed) $('reader-preview').append(sprite(activePattern,{paper:true}));
+  $('reader-difficulty').textContent = paperDifficulty(activePattern);
   $('dock').hidden = solution;
   syncFinishStrip();
   for (const button of rowButtons) button.disabled = solution;
@@ -5988,6 +6093,7 @@ function showScreen(next) {
   $('hero-screen').hidden = next !== 'hero';
 }
 function route() {
+  if ($('reader-board-dialog').open) closeReaderBoard();
   lastRoutedIndex=navState()?.pikselujIndex??0;
   let hash = location.hash;
   if(hash==='#wzor/'+legendaryBunny.id&&readCampaign().bonus.locked){
@@ -6268,7 +6374,7 @@ $('count-toggle').addEventListener('click',() => {
 });
 $('zoom-toggle').addEventListener('click',() => {
   if (!activePattern || $('zoom-toggle').hidden) return;
-  setZoom(!zoomed);
+  openReaderBoard();
 });
 window.addEventListener('resize',() => {
   if (zoomed) $('zoom-hint').hidden = $('board').scrollWidth <= $('board').clientWidth;
@@ -6307,6 +6413,68 @@ window.addEventListener('hashchange',restoreAppHistory);
 achievementSyncDrawings();
 achievementSyncProjects();
 void achievementImportPhotos();
+
+// The enlarged view reuses the actual interactive board, palette, row guide and row navigation.
+const readerDialog = $('reader-board-dialog');
+let readerBoardPlaces = [];
+let readerBoardReturnFocus = null;
+let readerBoardPageY = 0;
+function readerDialogZoom(value){
+  const n = Math.max(100,Math.min(300,Number(value)||100));
+  $('reader-zoom-slider').value=String(n);
+  $('reader-zoom-value').textContent=n+'%';
+  $('reader-zoom-minus').disabled=n===100;
+  $('reader-zoom-plus').disabled=n===300;
+  $('board').style.setProperty('--reader-zoom-width',n+'%');
+  $('board').classList.toggle('reader-expanded-zoom',n>100);
+  if(n===100) $('board').scrollLeft=0;
+}
+function restoreReaderBoard(){
+  if(!readerBoardPlaces.length) return;
+  const left=$('board').scrollLeft;
+  readerDialogZoom(100);
+  for(const [node,marker] of readerBoardPlaces) marker.replaceWith(node);
+  readerBoardPlaces=[];
+  $('board').style.removeProperty('--reader-zoom-width');
+  $('board').scrollLeft=0;
+  $('reader-expand').setAttribute('aria-expanded','false');
+  $('zoom-toggle').setAttribute('aria-pressed','false');
+  window.scrollTo(0,readerBoardPageY);
+  if(readerBoardReturnFocus?.isConnected && !$('reader').hidden) readerBoardReturnFocus.focus({preventScroll:true});
+  readerBoardReturnFocus=null;
+}
+function closeReaderBoard(){
+  if(readerDialog.open) readerDialog.close();
+  restoreReaderBoard();
+}
+function openReaderBoard(){
+  if(!activePattern || $('board').hidden || readerDialog.open) return;
+  if(typeof readerDialog.showModal!=='function') {setZoom(!zoomed);return;}
+  readerBoardPageY=window.scrollY;
+  readerBoardReturnFocus=document.activeElement;
+  setZoom(false);
+  const items=[$('board'),$('row-guide'),$('reader').querySelector('.legend'),$('dock')];
+  for(const node of items){
+    const marker=document.createComment('reader-board-return');
+    node.before(marker);
+    readerBoardPlaces.push([node,marker]);
+    (node.id==='dock'?$('reader-dialog-dock'):$('reader-dialog-content')).append(node);
+  }
+  try{readerDialog.showModal();}catch(e){restoreReaderBoard();return;}
+  $('reader-dialog-content').scrollTop=0;
+  readerDialogZoom(100);
+  $('reader-expand').setAttribute('aria-expanded','true');
+  $('reader-dialog-close').focus({preventScroll:true});
+}
+$('reader-expand').addEventListener('click',openReaderBoard);
+$('reader-dialog-close').addEventListener('click',closeReaderBoard);
+readerDialog.addEventListener('cancel',e=>{e.preventDefault();closeReaderBoard();});
+readerDialog.addEventListener('close',()=>{if(!readerDialog.open)restoreReaderBoard();});
+$('reader-zoom-slider').addEventListener('input',e=>readerDialogZoom(e.target.value));
+$('reader-zoom-minus').addEventListener('click',()=>readerDialogZoom(Number($('reader-zoom-slider').value)-25));
+$('reader-zoom-plus').addEventListener('click',()=>readerDialogZoom(Number($('reader-zoom-slider').value)+25));
+$('reader-zoom-reset').addEventListener('click',()=>readerDialogZoom(100));
+
 initialAppHistory();
 route();
 
