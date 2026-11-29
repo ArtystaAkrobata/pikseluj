@@ -1806,6 +1806,59 @@ body:has(#reader:not([hidden])) .site-header .topbar{mask-image:linear-gradient(
   }
 }
 </style>
+<style id="reader-expanded-landscape-board">
+/* Only the enlarged drawing dialog in landscape: dedicate the full width to
+   the board; keep the palette and row guide below it in the scroll area. */
+@media screen and (orientation:landscape) and (min-width:550px){
+  #reader #reader-board-dialog[open]{gap:4px;padding:4px}
+  #reader #reader-dialog-content{
+    display:block;flex:1 1 0;min-height:0;min-width:0;
+    container-type:size;overflow:auto;overscroll-behavior:contain;
+  }
+  #reader #reader-dialog-content .board,
+  #reader #reader-dialog-content .board.reader-expanded-zoom{
+    --label:20px;
+    --reader-fit-pixels:min(calc(100cqw - 26px),max(1px,calc((100cqh - 24px) * var(--reader-aspect,1))));
+    --reader-scaled-pixels:calc(var(--reader-fit-pixels) * var(--reader-zoom-scale,1));
+    width:min(100%,calc(var(--reader-scaled-pixels) + 26px));
+    max-width:100%;margin:0 auto 8px;padding:2px;box-sizing:border-box;
+    overflow-x:auto;overflow-y:hidden;
+  }
+  #reader #reader-dialog-content .board .grid-sheet{
+    width:max(100%,calc(var(--reader-scaled-pixels) + 20px));
+    min-width:100%;
+  }
+  #reader #reader-dialog-content .row-label{
+    font-size:clamp(4px,calc(var(--reader-scaled-pixels) / var(--cols,27) * .85),12px);
+    min-height:0;overflow:hidden;
+  }
+  #reader #reader-dialog-content .column-guide{
+    font-size:clamp(6px,calc(var(--reader-scaled-pixels) / var(--cols,27) * .9),12px);
+    min-height:16px;
+  }
+  #reader #reader-dialog-content .legend,
+  #reader #reader-dialog-content .row-guide{
+    width:min(100%,650px);box-sizing:border-box;margin:8px auto;
+  }
+  #reader #reader-dialog-content .legend ul{display:flex;flex-wrap:wrap}
+  #reader #reader-dialog-dock #dock{position:static}
+}
+@media screen and (orientation:landscape) and (min-width:550px) and (max-height:500px){
+  #reader #reader-board-dialog .reader-dialog-head .reader-ribbon{
+    min-height:25px;padding:3px 6px;font-size:.81rem
+  }
+  #reader #reader-board-dialog #reader-dialog-close{
+    min-width:30px;width:30px;min-height:29px;height:29px;padding:2px;font-size:1rem
+  }
+  #reader #reader-board-dialog .reader-zoom-bar{padding:2px;gap:4px}
+  #reader #reader-board-dialog .reader-zoom-bar button{
+    min-height:27px;height:27px;min-width:29px;padding:1px 5px;font-size:.9rem
+  }
+  #reader #reader-dialog-dock .dock{padding:3px}
+  #reader #reader-dialog-dock .controls button{min-height:30px;padding:2px 5px}
+  #reader #reader-dialog-dock .row-status{padding:4px}
+}
+</style>
 </head>
 <body>
 <header class="site-header" id="galeria">
@@ -4657,7 +4710,8 @@ function showRow(index,{scroll = false, focus = false, remember = true} = {}) {
   if (scroll && !isMystery) {
     const rowRect = rowButtons[index].getBoundingClientRect();
     const dockTop = document.querySelector('.dock').getBoundingClientRect().top;
-    if (rowRect.top < 4 || rowRect.bottom > Math.min(dockTop,innerHeight) - 4) {
+    const modalArea=$('reader-board-dialog').open && matchMedia('(orientation:landscape) and (min-width:550px)').matches ? $('reader-dialog-content').getBoundingClientRect() : null;
+    if (rowRect.top < (modalArea ? modalArea.top : 0) + 4 || rowRect.bottom > Math.min(dockTop,innerHeight,modalArea ? modalArea.bottom : innerHeight) - 4) {
       const left = $('board').scrollLeft;
       rowButtons[index].scrollIntoView({block:'center',inline:'nearest'});
       $('board').scrollLeft = left;
@@ -6800,8 +6854,12 @@ function readerDialogZoom(value){
   $('reader-zoom-minus').disabled=n===100;
   $('reader-zoom-plus').disabled=n===300;
   $('board').style.setProperty('--reader-zoom-width',n+'%');
+  $('board').style.setProperty('--reader-zoom-scale',String(n/100));
   $('board').classList.toggle('reader-expanded-zoom',n>100);
-  if(n===100) $('board').scrollLeft=0;
+  if(n===100){
+    $('board').scrollLeft=0;
+    if(readerDialog.open && matchMedia('(orientation:landscape) and (min-width:550px)').matches) $('reader-dialog-content').scrollTop=0;
+  }
 }
 function restoreReaderBoard(){
   if(!readerBoardPlaces.length) return;
@@ -6810,6 +6868,7 @@ function restoreReaderBoard(){
   for(const [node,marker] of readerBoardPlaces) marker.replaceWith(node);
   readerBoardPlaces=[];
   $('board').style.removeProperty('--reader-zoom-width');
+  $('board').style.removeProperty('--reader-zoom-scale');
   $('board').scrollLeft=0;
   $('reader-expand').setAttribute('aria-expanded','false');
   $('zoom-toggle').setAttribute('aria-pressed','false');
