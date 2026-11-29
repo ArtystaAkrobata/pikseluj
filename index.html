@@ -1518,6 +1518,78 @@ body:has(#reader:not([hidden])) .site-header .topbar{padding:9px 0 5px}
 @media(max-width:390px){#reader{width:calc(100% - 10px)}#reader :is(.reader-mission,.reader-tool-panel,.reader-board-panel,.legend,.finish-strip){border-width:7px;padding:6px}#reader .reader-board-panel{padding:3px}#reader .reader-head{gap:5px;padding:4px}#reader .reader-head h1{font-size:clamp(1.04rem,4.7vw,1.3rem)}#reader .reader-board-panel::after{display:none}}
 }
 </style>
+<style id="reader-adventure-rounded">
+@media screen{
+body:has(#reader:not([hidden])){
+ background:linear-gradient(180deg,#0a382825,#103d3470 45%,#092e29a0),url('./assets/map-enchanted-forest.svg?v=1') center/cover fixed no-repeat!important;
+}
+body:has(#reader:not([hidden])) .site-header .topbar{
+ position:relative;min-height:0;padding:10px 0 7px;isolation:isolate;
+}
+body:has(#reader:not([hidden])) .site-header .topbar::before,
+body:has(#reader:not([hidden])) .site-header .topbar::after{
+ content:"";position:absolute;inset:0 auto 0 0;width:38%;z-index:-1;pointer-events:none;
+ background:url('./assets/ach-scene.webp?v=2') left center/330% auto no-repeat;
+ mask-image:linear-gradient(90deg,#000 45%,transparent);
+}
+body:has(#reader:not([hidden])) .site-header .topbar::after{
+ left:auto;right:0;background-position:right center;mask-image:linear-gradient(270deg,#000 45%,transparent);
+}
+body:has(#reader:not([hidden])) .site-header .brand{margin:0 auto}
+#reader{--paper-inner:linear-gradient(135deg,#fff1c344,#ffedb800 40%,#ba6e2312),url('./assets/ach-paper-texture.webp') center/cover;--frame-gold:linear-gradient(130deg,#fff7b5 0%,#edbb56 20%,#b86a27 37%,#ffe8a3 52%,#d89b37 73%,#9f5120 90%,#ffda81);padding-top:2px;width:min(940px,100% - 18px)}
+#reader :is(.reader-mission,.reader-tool-panel,.reader-board-panel,.legend,.finish-strip,.row-guide,.print-panel,.mystery-result){
+ border-image:none;border:5px solid transparent;border-radius:20px;
+ background:var(--paper-inner) padding-box,var(--frame-gold) border-box;
+ box-shadow:0 3px #8b481c,0 6px 9px #072a236e,inset 0 0 0 1px #a46b2b,inset 0 0 0 3px #fff3cc;
+ padding:10px;margin-bottom:15px;
+}
+#reader .reader-head{border:0;background:none;box-shadow:none;padding:4px 2px}
+#reader .reader-head h1{font-size:clamp(1.2rem,5.4vw,2.1rem);text-shadow:0 1px #fff8df}
+#reader .reader-badges{position:relative;z-index:4}
+#reader .reader-mission::after{top:-13px;right:-4px;width:45px;height:29px;opacity:.95}
+#reader .reader-tool-panel::after{right:-6px;top:-11px;width:43px;height:28px}
+#reader .reader-board-panel::after{right:-4px;top:-10px;width:37px;height:25px;z-index:1}
+#reader .reader-board-panel{padding:5px}
+#reader .reader-ribbon,#reader .legend h2,#reader .finish-strip>div:first-child strong{
+ position:relative;border-radius:12px;border:2px solid #edba58;
+ box-shadow:0 2px #84431c,0 0 0 1px #6c321e,inset 0 2px #ffefb778,inset 0 -3px #54291c55;
+ text-shadow:0 2px #55241a,0 0 1px #55241a;
+}
+#reader .reader-ribbon{background:linear-gradient(#c17be1,#8f3cb5 48%,#602174)}
+#reader .reader-expand,#reader .reader-dialog-head .reader-ribbon,#reader .legend h2{background:var(--wood)}
+#reader .finish-strip>div:first-child strong{background:linear-gradient(#b870cf,#8137aa 50%,#622179)}
+#reader .finish-strip>div:first-child{
+ position:relative;padding-left:68px;min-height:72px;
+}
+#reader .finish-strip>div:first-child::before{
+ content:"";position:absolute;left:1px;top:0;width:60px;height:72px;
+ background:url('data:image/webp;base64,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') center/contain no-repeat;pointer-events:none;
+}
+#reader .finish-strip>div:first-child strong::before{content:none}
+#reader .finish-strip>div:first-child strong{font-size:clamp(.85rem,3.8vw,1.15rem);margin-bottom:5px}
+#reader .finish-strip>div:first-child span{line-height:1.35}
+#reader .reader-tools .tool-toggle{min-height:46px;font-size:clamp(.76rem,2.9vw,.95rem)}
+#reader .reader-tools .tool-toggle svg{width:22px;height:22px}
+#reader .reader-expand-note{font-size:.72rem}
+#reader .reader-board-panel .board{padding:4px}
+#reader .finish-actions .action,#reader .finish-photo-buttons button{font-size:.83rem}
+#reader-board-dialog{
+ border-image:none;border:6px solid transparent;border-radius:22px;
+ background:var(--paper-inner) padding-box,var(--frame-gold) border-box;
+ box-shadow:0 5px #87461d,0 10px 35px #0c211bbb,inset 0 0 0 2px #fff1bd;
+}
+#reader-dialog-content .legend,#reader-dialog-content .row-guide{border-width:4px;margin:6px 2px 8px;padding:7px}
+@media(max-width:390px){
+ #reader{width:calc(100% - 12px)}
+ #reader :is(.reader-mission,.reader-tool-panel,.reader-board-panel,.legend,.finish-strip){border-width:4px;padding:7px}
+ #reader .reader-board-panel{padding:3px}
+ #reader .reader-head{gap:5px;padding:2px}
+ #reader .reader-head h1{font-size:clamp(1.1rem,5vw,1.4rem)}
+ #reader .finish-strip>div:first-child{padding-left:60px}
+ #reader .finish-strip>div:first-child::before{width:53px;height:65px}
+}
+}
+</style>
 </head>
 <body>
 <header class="site-header" id="galeria">
