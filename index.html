@@ -2338,6 +2338,65 @@ body.games-adventure-page .site-header{display:none!important}
  #mini-games .mg-nav .nav-illustration{width:clamp(20px,7vh,32px)}
 }
 </style>
+<style id="mg-premium-cards">
+#mini-games{
+ --mg-paper:linear-gradient(135deg,#fff1c344,#ffedb800 40%,#ba6e2312),url('./assets/ach-paper-texture.webp') center/cover;
+ --mg-gold:linear-gradient(130deg,#fff7b5,#edbb56 20%,#b86a27 37%,#ffe8a3 52%,#d89b37 73%,#9f5120 90%,#ffda81);
+ --mg-purple:linear-gradient(#c17be1,#8f3cb5 48%,#602174);
+}
+#mini-games .mg-grid{gap:12px 10px}
+#mini-games .mg-card{
+ position:relative;overflow:visible;isolation:isolate;border:5px solid transparent;
+ border-radius:17px;background:var(--mg-paper) padding-box,var(--mg-gold) border-box;
+ box-shadow:0 3px #8a471c,0 5px 8px #082a2370,inset 0 0 0 1px #ae742d,inset 0 0 0 3px #fff3cc;
+ padding:7px 7px 8px;gap:4px;
+ color:#5b2b20;
+}
+#mini-games .mg-card:nth-child(3n+2),#mini-games .mg-card:nth-child(3n),#mini-games .mg-card:last-child{
+ background:var(--mg-paper) padding-box,var(--mg-gold) border-box;
+}
+#mini-games .mg-card::after{
+ content:"";position:absolute;top:-9px;right:-5px;width:33px;height:24px;
+ background:url('./assets/reader-leaf-ornament.svg') center/contain no-repeat;z-index:2;pointer-events:none;
+}
+#mini-games .mg-art{
+ width:100%;height:clamp(62px,19vw,108px);border:2px solid #b8844c;border-radius:10px;
+ background:radial-gradient(ellipse at 50% 35%,#d7adf0,#aa78cf 65%,#8053b1);
+ box-shadow:inset 0 2px 6px #40245744,inset 0 0 0 1px #ffe4ab;
+ padding:4px;box-sizing:border-box;
+}
+#mini-games .mg-card:nth-child(3n+2) .mg-art{background:radial-gradient(ellipse at 50% 35%,#c4f1ff,#78bed9 65%,#4688ab)}
+#mini-games .mg-card:nth-child(3n) .mg-art{background:radial-gradient(ellipse at 50% 35%,#ffe0ab,#e6aa73 65%,#b67951)}
+#mini-games .mg-card strong{
+ color:#62351e;font-family:DynaPuff,system-ui,sans-serif;font-size:clamp(.72rem,3.2vw,1.02rem);
+ text-shadow:0 1px #fff9dc;line-height:1.16;
+}
+#mini-games .mg-stars{color:#d7951c;text-shadow:0 1px #855022,0 -1px #fff7be}
+#mini-games .mg-play{
+ display:flex;align-items:center;justify-content:center;align-self:center;
+ background:linear-gradient(#b5ed65,#56ad2f 45%,#2f791e);
+ border:2px solid #6b942d;box-shadow:0 2px #4e6a1e,inset 0 1px #eaffb7;
+ color:#fff9dc;min-height:25px;padding:3px 4px;line-height:1.15;
+}
+#mini-games .mg-card:last-child .mg-play{
+ align-self:center;justify-self:center;width:100%;max-width:85px;height:auto;min-height:27px;white-space:nowrap;
+}
+#mini-games .mg-card:last-child .mg-art{background:radial-gradient(ellipse,#caa3ef,#8051b0)}
+#mini-games .mg-badges{
+ width:fit-content;max-width:100%;margin:12px auto;padding:6px 12px;box-sizing:border-box;
+ color:#70421e;background:var(--mg-paper);border:2px solid #c38b34;border-radius:12px;
+ box-shadow:0 2px #70451f,inset 0 0 0 1px #fff4d2;text-shadow:none;
+}
+@media(orientation:landscape) and (min-width:600px){
+ #mini-games .mg-grid{gap:8px}
+ #mini-games .mg-card{padding:4px;gap:2px;border-width:3px}
+ #mini-games .mg-art,#mini-games .mg-card:last-child .mg-art{height:clamp(35px,13vh,85px);padding:2px}
+ #mini-games .mg-card::after{width:24px;height:17px;top:-6px}
+ #mini-games .mg-card strong{font-size:clamp(.65rem,2.7vh,.95rem)}
+ #mini-games .mg-play,#mini-games .mg-card:last-child .mg-play{width:72%;max-width:none;min-height:0;padding:1px 3px}
+ #mini-games .mg-badges{margin:6px auto;padding:3px 8px}
+}
+</style>
 </head>
 <body>
 <div id="pikseluj-launch-intro" aria-hidden="true">
