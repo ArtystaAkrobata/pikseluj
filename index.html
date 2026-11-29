@@ -7942,71 +7942,83 @@ const miniGames=(()=>{
    const target=Array.from({length:n*n},(_,i)=>i).filter(i=>i%n>=half||Math.floor(i/n)>=half);
    return {n,axis:'q',palette:p.palette,answer,target,name:p.name};
  }
+
+ // Dedicated pixel designs. Every half-row ends at the symmetry axis.
+ const mirrorInk={k:'#283047',r:'#e3444d',p:'#ff8fb6',v:'#9057ce',m:'#c99af1',b:'#318bc9',c:'#8de1f1',s:'#c4d2e0',w:'#f4f4ef',y:'#ffda4c',o:'#ff913c',g:'#479a51',l:'#a5d967',d:'#687e9a',n:'#8d5338',t:'#e6ab72'};
+ const mirrorDesigns=[
+ [
+ ['rocket','Rakieta','v','|k|kr|krr|k..|kbb|kbb|krk..|krkk|rr'],
+ ['heart','Serce','v','|kk.|krrk|krprr|krrrr|krrrr|krrr|krr|kr|k'],
+ ['butterfly','Motyl','v','k.|k.k|kvkk|kvvvk|kvyvk|kvvvk|kvvk|kvvk|kvk|k'],
+ ['ladybug','Biedronka','v','|k.k|kk|krk|krrk|krkk|krrrk|krkk|krrk|kk'],
+ ['berry','Truskawka','v','|g|ggg|kggg|krrrg|krkrr|krrkr|krkr|krr|k'],
+ ['gem','Kryształ','v','|k|kb|kcb|kcbb|kbcbb|kcbb|kbb|kb|k'],
+ ['panda','Panda','v','|kk...|kk.kk|k....|k.k..|k.k..|k..kk|k.p..|k...k|kkkkk']
+ ],
+ [
+ ['rocket','Rakieta','v','|k|kr|krr|krrr|kkkk|ksbb|ksbb|ksbb|ksss|ksss|ksss|krksss|krrkkk|kkkoo|oo'],
+ ['butterfly','Motyl','v','k.k|kk.k|k..k|kvkkk|kvvvkk|kvmyvvk|kvmmvvk|kvmyvvk|kvvvkk|kvmvk|kvmyvk|kvmmvvk|kvvvkk|kvkk|kk|'],
+ ['cup','Puchar','v','|kkkkkk|kyyyyy|koyyyy|kkoyyy|k.kyyy|kykyyy|kkoyyy|.koyyy|koyy|kyy|ky|ky|koyy|kyyyyy|kkkkkk'],
+ ['robot','Robot','v','|k|kc|k|kkkkk|kbssss|kbcskk|kbcsbb|kbssss|kkkkk|kk|ksskk|kbscsk|kbscck|kssk..|kkk...'],
+ ['cat','Kotek','v','|kk....|kpk...|kppkk.|ksssskk|kssssss|ksskkss|ksskkss|ksssssp|kssppss|ksssssk|kkkkkk|kskk|ksskk|ksskk|kkk..'],
+ ['fish','Rybka','h','|kk|kbbk|kbcbb|kbkbcb|kbcbbc|kccbbc|kbcbcc|kbbccc|kbccc|kbbk|kbk|kk|kbk|kbbk|kk'],
+ ['candy','Cukierek','h','|kv..|kvm.|kvvm|kkmk|kvvkk|kvmpmk|kvmppk|kvmpmk|kvvmmk|kvmvvk|kvvkk|kkmk|kvvm|kvm.|kv..'],
+ ['arrow','Magiczna strzała','h','|k|ky|koy|kooy|koooy|kooooy|kkkkoy|koy|koy|koy|koy|koy|koy|koy|kkk']
+ ],
+ [
+ ['rocket','Rakieta','v','|k|kr|krr|krrr|krrrr|kkkkk|ksccc|kscbb|kscbb|ksccc|kssss|kssds|kkssds|krkssds|krrkssds|krrrkkkk|kkkkkoy|koyy|ky'],
+ ['butterfly','Motyl królewski','v','k..|kv.k|k..k|kvkkk|kvvvkk|kvmmvvk|kvmyymvvk|kvmyymvvk|kvmmmmvvk|kvvvvkkk|kvvvkk|kvmyvk|kvmyymvk|kvmmmvk|kvmmvvk|kvvvkk|kvvkk|kvkk|kk|'],
+ ['owl','Sowa','v','|kk.....|knk....|kntk...|knttkk.|knttttkk|kntttttt|knkkkttt|knkywktk|knkybktk|knkkkttk|knttttto|kntttttk|knttttk|knntttk|kntnttk|knttttk|kkkttk|kyyk|kkk'],
+ ['castle','Zamek','v','|k......|krk....|krrk...|krrrk..|kkkkk..|ksssk..|ksbsk..|ksbsk.k|kssskkk|kssskkk|ksbsssk|ksbsssk|ksssssk|ksskssk|ksskksk|kssknnk|kssknnk|kssknnk|kkkkkkk'],
+ ['potion','Magiczny eliksir','v','|kkkk|kntt|kntt|kkkk|kc|kc|kc|kcc|kccc|kcccc|kccwcc|kccmvcc|kcvmmvc|kcvvmmv|kcvmvvc|kcvvvvc|kcvmvvc|kccccc|kkkkkk'],
+ ['fish','Złota rybka','h','|kk|kooy|koyyy|koykyy|koykyyy|koyyyyy|kooyyyo|koyyoyo|koyoyyo|kooyyyo|koyyyyo|koyyyo|koyyo|koyo|koo|kk|koyk|koyyk|kkkk'],
+ ['key','Magiczny klucz','h','|kkk|kyyyk|koyyyk|koy..k|koy..k|koyyyk|kyyyk|kkk|kyy|koy|koy|koy|koy|kyy|koyyk|koyyk|kyy|koyy|kkk'],
+ ['sword','Miecz rycerza','d',(t,d)=>{
+   if(t>=2&&t<=12){const w=Math.min(3,Math.floor(t-1));if(d>w)return '.';if(d===w)return 'k';return d===0?'c':'s';}
+   if(t>=12.5&&t<=14){if(d>6)return '.';return d>=5?'k':d>=3?'o':'y';}
+   if(t>14&&t<=17){if(d>2)return '.';return d===2?'k':(Math.floor(t)%2?'n':'t');}
+   if(t>17&&t<=18.5){if(d>3)return '.';return d>=2?'k':'y';}return '.';
+ }],
+ ['leaf','Magiczny liść','a',(t,d)=>{
+   if(t<1.5||t>18)return '.';if(t>16.5)return d<=1?'n':'.';
+   const w=Math.min(7,Math.floor(Math.min(t-1,17.5-t)*1.25));
+   if(d>w)return '.';if(d===w)return 'k';if(d===0)return 'y';
+   if((Math.floor(t-d*.6)%4)===0)return 'l';return d>=w-1?'g':(t<9?'l':'g');
+ }],
+ ['crystal','Lodowy kryształ','a',(t,d)=>{
+   if(t<2||t>17)return '.';const w=Math.min(6,Math.floor(Math.min(t-1,18-t)*1.2));
+   if(d>w)return '.';if(d===w)return 'k';if(d===0)return 'w';if(d===1)return 'c';if(d>=w-1)return 'b';return t<9?'m':'s';
+ }]
+ ]
+ ].map(level=>level.map(([id,name,axis,design])=>({id,name,axis,design})));
+ function buildMirrorDesign(l,p){
+   const n=[10,16,20][l],half=n/2;let ink;
+   if(typeof p.design==='string'){
+     const rows=p.design.split('|');
+     if(rows.length!==n||rows.some(row=>row.length>half))throw Error('Niepoprawny wzór odbicia: '+p.id);
+     const left=rows.map(row=>row.padStart(half,'.'));
+     const source=left.map(row=>row+[...row].reverse().join(''));
+     ink=Array.from({length:n*n},(_,i)=>p.axis==='h'?source[i%n][Math.floor(i/n)]:source[Math.floor(i/n)][i%n]);
+   }else{
+     ink=Array.from({length:n*n},(_,i)=>{
+       let x=i%n,y=Math.floor(i/n);if(p.axis==='a')x=n-1-x;
+       return p.design((x+y)/2,Math.abs(x-y));
+     });
+   }
+   const used=[...new Set(ink)].filter(c=>c!=='.');
+   const palette=['#ffffff',...used.map(c=>mirrorInk[c])];
+   const answer=ink.map(c=>c==='.'?0:used.indexOf(c)+1);
+   const target=Array.from({length:n*n},(_,i)=>i).filter(i=>{
+     const x=i%n,y=Math.floor(i/n);
+     return p.axis==='v'?x>=half:p.axis==='h'?y>=half:p.axis==='d'?x>y:x+y>n-1;
+   });
+   return {n,axis:p.axis,palette,answer,target,name:p.name};
+ }
  function mirrorModel(l){
    if(l===3)return expertMirrorModel();
-   const n=[10,16,20,24][l],half=n/2,limit=[3,5,8,8][l];
-   const axes=l===0?['v']:l===1?['v','h']:l===2?['v','h','d','a']:['q'];
-   const axis=pick(axes);
-   const names=l===0?['czerwone-serce','piksel-motyl','truskawka','biedronka','rakieta','krysztal','piksel-panda']:
-     ['piksel-motyl','robot','piksel-panda','rakieta','puchar','krysztal','slonecznik','biedronka','truskawka','magiczny-eliksir','krolik','pszczolka','piksel-kwiat'];
-   const available=names.map(id=>patterns.find(p=>p.id===id)).filter(Boolean);
-   const choices=available.filter(p=>p.id!==lastMirror[l]);
-   const p=pick(choices.length?choices:available.length?available:pool);
-   lastMirror[l]=p.id;
-   if(l===2&&p.id==='rakieta'){
-     // Upright rocket designed for exact vertical reflection, independent of gallery art.
-     const rows=["..........",".........k","........kr",".......krr","......krrr",".....krrrr",".....kkkkk",".....ksccc",".....kscbb",".....kscbb",".....ksccc",".....kssss",".....kssds","....kkssds","...krkssds","..krrkssds","..krrrkkkk","...kkkkkoy","......koyy","........ky"];
-     const symbols=".krsbcdoy";
-     const palette=["#ffffff","#243047","#e7494b","#d5dfe8","#3983c9","#8de3f3","#a0afc4","#ff8a36","#ffda4c"];
-     const answer=rows.flatMap(row=>[...row+row.split('').reverse().join('')].map(c=>symbols.indexOf(c)));
-     const target=Array.from({length:400},(_,i)=>i).filter(i=>i%20>=10);
-     return {n:20,axis:'v',palette,answer,target,name:p.name};
-   }
-   const cellColor=(x,y)=>{
-     const k=p.rows[y]?.[x];
-     return k&&k!=='.'?(colors[k]?.[0]||'#ffffff').toLowerCase():'#ffffff';
-   };
-   const white=c=>/^#(?:fff|ffffff)$/i.test(c);
-   let minX=p.width,minY=p.height,maxX=-1,maxY=-1;
-   for(let y=0;y<p.height;y++)for(let x=0;x<p.width;x++)if(!white(cellColor(x,y))){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}
-   if(maxX<0){minX=minY=0;maxX=p.width-1;maxY=p.height-1;}
-   const sw=maxX-minX+1,sh=maxY-minY+1;
-   const inner=(axis==='d'||axis==='a')?Math.floor(n/Math.SQRT2):n-2;
-   const scale=Math.min(inner/sw,inner/sh);
-   const dw=Math.max(2,Math.min(n-2,Math.round(sw*scale))),dh=Math.max(2,Math.min(n-2,Math.round(sh*scale)));
-   const ox=(n-dw)/2,oy=(n-dh)/2;
-   function sample(x,y){
-     const u=(x+.5-ox)/dw,v=(y+.5-oy)/dh;
-     if(u<0||u>=1||v<0||v>=1)return '#ffffff';
-     const c=cellColor(minX+Math.min(sw-1,Math.floor(u*sw)),minY+Math.min(sh-1,Math.floor(v*sh)));
-     return white(c)?'#ffffff':c;
-   }
-   function vertical(x,y){return sample(Math.min(x,n-1-x),y);}
-   function colorAt(x,y){
-     if(axis==='v')return vertical(x,y);
-     if(axis==='h')return vertical(y,x);
-     if(axis==='q')return sample(Math.min(x,n-1-x),Math.min(y,n-1-y));
-     if(axis==='a')x=n-1-x;
-     const a=Math.min(x,y),b=Math.max(x,y),mid=(n-1)/2;
-     const u=mid+(a-b)/Math.SQRT2,v=mid+(a+b-2*mid)/Math.SQRT2;
-     return vertical(u,v);
-   }
-   const raw=Array.from({length:n*n},(_,i)=>colorAt(i%n,Math.floor(i/n)));
-   const counts=new Map();for(const c of raw)if(!white(c))counts.set(c,(counts.get(c)||0)+1);
-   const palette=['#ffffff',...[...counts].sort((a,b)=>b[1]-a[1]).slice(0,limit).map(x=>x[0])];
-   function rgb(c){let s=c.replace('#','');if(s.length===3)s=[...s].map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(s.slice(i,i+2),16)||0);}
-   const pcs=palette.map(rgb);
-   const mapColor=c=>{
-     if(white(c))return 0;
-     const exact=palette.indexOf(c);if(exact>=0)return exact;
-     const a=rgb(c);let best=1,dist=Infinity;
-     for(let i=1;i<pcs.length;i++){const d=pcs[i].reduce((s,v,j)=>s+(v-a[j])**2,0);if(d<dist){best=i;dist=d;}}
-     return best;
-   };
-   const answer=raw.map(mapColor);
-   const editable=(x,y)=>axis==='v'?x>=half:axis==='h'?y>=half:axis==='q'?x>=half||y>=half:axis==='d'?x>y:x+y>n-1;
-   const target=Array.from({length:n*n},(_,i)=>i).filter(i=>editable(i%n,Math.floor(i/n)));
-   return {n,axis,palette,answer,target,name:p.name};
+   const available=mirrorDesigns[l].filter(p=>p.id!==lastMirror[l]);
+   const p=pick(available.length?available:mirrorDesigns[l]);lastMirror[l]=p.id;
+   return buildMirrorDesign(l,p);
  }
  function mirror(){
    const w=work,l=level,{n,axis,palette,answer,target}=mirrorModel(l);
