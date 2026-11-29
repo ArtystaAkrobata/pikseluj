@@ -2563,6 +2563,17 @@ body.games-adventure-page .site-header{display:none!important}
  #mini-games .mg-home{width:36px;min-height:36px}
 }
 </style>
+<style id="mg-mirror-upgrade">
+#mini-games .mg-mirror-wrap{position:relative;width:min(100%,440px);margin:8px auto}
+#mini-games .mg-mirror-wrap .mg-mirror-board{width:100%;max-width:none;margin:0;touch-action:none;user-select:none;-webkit-user-select:none;gap:0;box-sizing:border-box}
+#mini-games .mg-mirror-board .mg-pixel{touch-action:none;min-height:0;box-sizing:border-box;border-width:1px}
+#mini-games .mg-mirror-board .mg-pixel.mg-mirror-error{box-shadow:inset 0 0 0 2px #e34040}
+#mini-games .mg-mirror-board .mg-pixel.mg-mirror-given{cursor:default}
+#mini-games .mg-mirror-guide{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);pointer-events:none;overflow:visible}
+#mini-games .mg-mirror-axis-label{color:#67398c;font-weight:850;font-size:.85rem}
+#mini-games .mg-mirror-check{background:linear-gradient(#b5ed65,#56ad2f 45%,#2f791e);border-color:#467322;color:#fff9dc;box-shadow:0 2px #365719;margin:6px auto}
+@media(orientation:landscape) and (min-width:600px){#mini-games .mg-mirror-wrap{width:min(100%,65vh,440px)}#mini-games .mg-mirror-wrap .mg-mirror-board{max-width:none}}
+</style>
 </head>
 <body>
 <div id="pikseluj-launch-intro" aria-hidden="true">
@@ -7714,7 +7725,7 @@ $('reader-zoom-reset').addEventListener('click',()=>readerDialogZoom(100));
 const miniGames=(()=>{
  const defs=[
  ['memory','Pikselowe Memory','Odkryj wszystkie pary.', '🃏'],
- ['mirror','Magiczne odbicie','Pokoloruj prawą połowę tak, aby powstało lustrzane odbicie.', '🦋'],
+ ['mirror','Magiczne odbicie','Odtwórz brakującą część obrazka zgodnie z osią symetrii.', '🦋'],
  ['missing','Zaginione piksele','Wybierz kolor i uzupełnij zaginione kratki.', '🧩'],
  ['puzzle','Pikselowe puzzle','Dotknij dwóch fragmentów, aby zamienić je miejscami.', '🔄'],
  ['recall','Zapamiętaj piksele','Przyjrzyj się wzorowi i odtwórz go z pamięci.', '⏳'],
@@ -7722,6 +7733,9 @@ const miniGames=(()=>{
  ['mystery','Tajemniczy obrazek','Odkrywaj ukryty rysunek wiersz po wierszu.', '❓']
  ];
  const levels=['Łatwy','Średni','Trudny'];
+ const levelsFor=id=>id==='mirror'?[...levels,'Ekspert']:levels;
+ const maxStars=id=>id==='mystery'?1:levelsFor(id).length;
+ const allStars=defs.reduce((n,d)=>n+maxStars(d[0]),0);
  const key='pikseluj:minigames:v1';
  let stats={};try{const x=JSON.parse(localStorage.getItem(key)||'{}');if(x&&typeof x==='object'&&!Array.isArray(x))stats=x;}catch{}
  let token=0,mode='',level=0,started=0,won=false,work=null;
@@ -7741,8 +7755,8 @@ const miniGames=(()=>{
    open(id);
  }
  const achieved=(id,l)=>!!stats[id+':'+l]?.wins;
- const stars=id=>id==='mystery'?(mysteryRevealed?1:0):levels.filter((_,l)=>achieved(id,l)).length;
- const starText=id=>'★'.repeat(stars(id))+'☆'.repeat((id==='mystery'?1:3)-stars(id));
+ const stars=id=>id==='mystery'?(mysteryRevealed?1:0):levelsFor(id).filter((_,l)=>achieved(id,l)).length;
+ const starText=id=>'★'.repeat(stars(id))+'☆'.repeat(maxStars(id)-stars(id));
 
  function art(id){
    const a=el('span','mg-art mg-illustrated-art');
@@ -7755,10 +7769,10 @@ const miniGames=(()=>{
    grid.replaceChildren();
    const total=defs.reduce((n,d)=>n+stars(d[0]),0);
    const summary=$('mg-summary');summary.replaceChildren();
-   const label=el('span','mg-count','⭐ '+total+' / 19 gwiazdek');
-   const track=el('span','mg-progress');track.setAttribute('role','progressbar');track.setAttribute('aria-label','Zdobyte gwiazdki');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','19');track.setAttribute('aria-valuenow',String(total));
-   const fill=el('i');fill.style.width=(total/19*100)+'%';track.append(fill);summary.append(label,track);
-   $('mg-badges').textContent=total>=19?'🏆 Mistrz minigier':total>=9?'🏅 Pikselowy gracz • kolejna nagroda: 19 ★':total>=3?'🏅 Odkrywca zabaw • kolejna nagroda: 9 ★':'Pierwsza nagroda za 3 gwiazdki';
+   const label=el('span','mg-count','⭐ '+total+' / '+allStars+' gwiazdek');
+   const track=el('span','mg-progress');track.setAttribute('role','progressbar');track.setAttribute('aria-label','Zdobyte gwiazdki');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax',String(allStars));track.setAttribute('aria-valuenow',String(total));
+   const fill=el('i');fill.style.width=(total/allStars*100)+'%';track.append(fill);summary.append(label,track);
+   $('mg-badges').textContent=total>=allStars?'🏆 Mistrz minigier':total>=9?'🏅 Pikselowy gracz • kolejna nagroda: '+allStars+' ★':total>=3?'🏅 Odkrywca zabaw • kolejna nagroda: 9 ★':'Pierwsza nagroda za 3 gwiazdki';
    defs.forEach(d=>{
      const [id,name]=d;const card=id==='mystery'?el('a','mg-card'):button('',()=>navigateTo('#minigry/'+id),'mg-card');
      if(id==='mystery')card.href='#zagadka';
@@ -7772,21 +7786,21 @@ const miniGames=(()=>{
    token++;mode=id;level=l;started=0;won=false;work=null;hub.hidden=true;game.hidden=false;game.replaceChildren();
    const d=defs.find(x=>x[0]===id);
    const top=el('div','mg-toolbar');top.append(button('← Minigry',back,'mg-btn mg-back'),button('Nowa gra',()=>open(id,l)));game.append(top,el('h2','',d[1]),el('p','',d[2]));
-   const choices=el('div','mg-toolbar');levels.forEach((v,i)=>{const b=button(v+(achieved(id,i)?' ★':''),()=>open(id,i));b.setAttribute('aria-pressed',String(i===l));choices.append(b);});game.append(choices);
-   const best=stats[id+':'+l];if(best?.wins)game.append(el('p','','Rekord: '+best.best+' s · ukończono: '+best.wins));
+   const choices=el('div','mg-toolbar');levelsFor(id).forEach((v,i)=>{const b=button(v+(achieved(id,i)?' ★':''),()=>open(id,i));b.setAttribute('aria-pressed',String(i===l));choices.append(b);});game.append(choices);
+   const best=stats[id+':'+l];if(best?.wins){if(id==='mirror')game.append(el('p','',best.mirrorBest?'Rekord: '+best.mirrorBest+' s · ukończono: '+best.wins:'Poprzednia gwiazdka zachowana · pobij rekord nowego poziomu!'));else game.append(el('p','','Rekord: '+best.best+' s · ukończono: '+best.wins));}
    const area=el('div');const status=el('p','mg-status','');status.setAttribute('aria-live','polite');const result=el('div');game.append(area,status,result);
    work={area,status,result,token};started=Date.now();
    document.title=d[1]+' — Pikseluj';
-   if(id==='memory')memory();else if(id==='puzzle')puzzle();else pixels(id);
+   if(id==='memory')memory();else if(id==='puzzle')puzzle();else if(id==='mirror')mirror();else pixels(id);
    window.scrollTo(0,0);
  }
  function finish(){
    if(won||!work||!current())return;won=true;const seconds=Math.max(1,Math.round((Date.now()-started)/1000));
-   const k=mode+':'+level,old=stats[k];stats[k]={wins:(old?.wins||0)+1,best:Math.min(old?.best||Infinity,seconds)};
+   const k=mode+':'+level,old=stats[k];stats[k]=mode==='mirror'?{...old,wins:(old?.wins||0)+1,mirrorBest:Math.min(old?.mirrorBest||Infinity,seconds),best:old?.best||seconds}:{wins:(old?.wins||0)+1,best:Math.min(old?.best||Infinity,seconds)};
    let saved=true;try{localStorage.setItem(key,JSON.stringify(stats));}catch{saved=false;}
    const b=el('div','mg-result','⭐ Brawo! '+seconds+' s'+(saved?'':' · zapis niedostępny'));b.setAttribute('role','status');
    const controls=el('div','mg-toolbar');controls.append(button('Zagraj ponownie',()=>open(mode,level)),button('Wybierz grę',back));
-   if(level<2)controls.append(button('Następny poziom',()=>open(mode,level+1)));
+   if(level<levelsFor(mode).length-1)controls.append(button('Następny poziom',()=>open(mode,level+1)));
    work.result.append(b,controls);
  }
  function memory(){
@@ -7835,6 +7849,135 @@ const miniGames=(()=>{
    if(!sym&&Math.random()<.5)for(let y=0;y<n;y++){const r=a.slice(y*n,(y+1)*n).reverse();a.splice(y*n,n,...r);}
    return {a,palette};
  }
+
+ // Symetryczne, losowane wzory korzystające z istniejących obrazków galerii.
+ let lastMirror={};
+ function mirrorModel(l){
+   const n=[10,16,20,24][l],half=n/2,limit=[3,5,8,8][l];
+   const axes=l===0?['v']:l===1?['v','h']:l===2?['v','h','d','a']:['q'];
+   const axis=pick(axes);
+   const names=l===0?['czerwone-serce','piksel-motyl','truskawka','biedronka','rakieta','krysztal','piksel-panda']:
+     l===3?['slonecznik','krysztal','zloty-medal','piksel-motyl','biedronka','magiczny-eliksir']:
+     ['piksel-motyl','robot','piksel-panda','rakieta','puchar','krysztal','slonecznik','biedronka','truskawka','magiczny-eliksir','krolik','pszczolka','piksel-kwiat'];
+   const available=names.map(id=>patterns.find(p=>p.id===id)).filter(Boolean);
+   const choices=available.filter(p=>p.id!==lastMirror[l]);
+   const p=pick(choices.length?choices:available.length?available:pool);
+   lastMirror[l]=p.id;
+   const cellColor=(x,y)=>{
+     const k=p.rows[y]?.[x];
+     return k&&k!=='.'?(colors[k]?.[0]||'#ffffff').toLowerCase():'#ffffff';
+   };
+   const white=c=>/^#(?:fff|ffffff)$/i.test(c);
+   let minX=p.width,minY=p.height,maxX=-1,maxY=-1;
+   for(let y=0;y<p.height;y++)for(let x=0;x<p.width;x++)if(!white(cellColor(x,y))){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}
+   if(maxX<0){minX=minY=0;maxX=p.width-1;maxY=p.height-1;}
+   const sw=maxX-minX+1,sh=maxY-minY+1;
+   const inner=(axis==='d'||axis==='a')?Math.floor(n/Math.SQRT2):n-2;
+   const scale=Math.min(inner/sw,inner/sh);
+   const dw=Math.max(2,Math.min(n-2,Math.round(sw*scale))),dh=Math.max(2,Math.min(n-2,Math.round(sh*scale)));
+   const ox=(n-dw)/2,oy=(n-dh)/2;
+   function sample(x,y){
+     const u=(x+.5-ox)/dw,v=(y+.5-oy)/dh;
+     if(u<0||u>=1||v<0||v>=1)return '#ffffff';
+     const c=cellColor(minX+Math.min(sw-1,Math.floor(u*sw)),minY+Math.min(sh-1,Math.floor(v*sh)));
+     return white(c)?'#ffffff':c;
+   }
+   function vertical(x,y){return sample(Math.min(x,n-1-x),y);}
+   function colorAt(x,y){
+     if(axis==='v')return vertical(x,y);
+     if(axis==='h')return vertical(y,x);
+     if(axis==='q')return sample(Math.min(x,n-1-x),Math.min(y,n-1-y));
+     if(axis==='a')x=n-1-x;
+     const a=Math.min(x,y),b=Math.max(x,y),mid=(n-1)/2;
+     const u=mid+(a-b)/Math.SQRT2,v=mid+(a+b-2*mid)/Math.SQRT2;
+     return vertical(u,v);
+   }
+   const raw=Array.from({length:n*n},(_,i)=>colorAt(i%n,Math.floor(i/n)));
+   const counts=new Map();for(const c of raw)if(!white(c))counts.set(c,(counts.get(c)||0)+1);
+   const palette=['#ffffff',...[...counts].sort((a,b)=>b[1]-a[1]).slice(0,limit).map(x=>x[0])];
+   function rgb(c){let s=c.replace('#','');if(s.length===3)s=[...s].map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(s.slice(i,i+2),16)||0);}
+   const pcs=palette.map(rgb);
+   const mapColor=c=>{
+     if(white(c))return 0;
+     const exact=palette.indexOf(c);if(exact>=0)return exact;
+     const a=rgb(c);let best=1,dist=Infinity;
+     for(let i=1;i<pcs.length;i++){const d=pcs[i].reduce((s,v,j)=>s+(v-a[j])**2,0);if(d<dist){best=i;dist=d;}}
+     return best;
+   };
+   const answer=raw.map(mapColor);
+   const editable=(x,y)=>axis==='v'?x>=half:axis==='h'?y>=half:axis==='q'?x>=half||y>=half:axis==='d'?x>y:x+y>n-1;
+   const target=Array.from({length:n*n},(_,i)=>i).filter(i=>editable(i%n,Math.floor(i/n)));
+   return {n,axis,palette,answer,target,name:p.name};
+ }
+ function mirror(){
+   const w=work,l=level,{n,axis,palette,answer,target}=mirrorModel(l);
+   const targets=new Set(target),values=answer.map((v,i)=>targets.has(i)?0:v);
+   const axisNames={v:'Oś pionowa',h:'Oś pozioma',d:'Przekątna ↘',a:'Przekątna ↙',q:'Dwie osie — odtwórz trzy ćwiartki'};
+   let chosen=1,drag=null,previous=-1;
+   const note=el('p','mg-mirror-axis-label',axisNames[axis]);
+   w.area.append(note);
+   const root=el('div','mg-mirror-wrap');
+   const board=el('div','mg-board mg-pixels mg-mirror-board');board.style.setProperty('--mg-cols',n);board.dataset.axis=axis;
+   const cells=[];
+   function progress(){
+     if(l>=2){w.status.textContent='Gdy skończysz, naciśnij Sprawdź.';return;}
+     const colored=target.filter(i=>answer[i]!==0);
+     const correct=colored.filter(i=>values[i]===answer[i]).length;
+     const errors=target.filter(i=>values[i]!==0&&values[i]!==answer[i]).length;
+     w.status.textContent='Poprawne kolorowe kratki: '+correct+' / '+colored.length+(errors?' · błędy: '+errors:'');
+     if(correct===colored.length&&errors===0)finish();
+   }
+   function paint(i){
+     if(won||w.token!==token||!current()||!targets.has(i))return;
+     values[i]=chosen;const b=cells[i];b.style.backgroundColor=palette[chosen];
+     b.classList.toggle('mg-mirror-error',l===0&&chosen!==0&&chosen!==answer[i]);
+     progress();
+   }
+   for(let i=0;i<answer.length;i++){
+     const can=targets.has(i),b=button('',e=>{},'mg-pixel');
+     b.disabled=!can;b.dataset.mirrorCell=String(i);
+     b.style.backgroundColor=palette[values[i]];b.classList.toggle('mg-mirror-given',!can);
+     b.setAttribute('aria-label',(can?'Koloruj: ':'Wzór: ')+'wiersz '+(Math.floor(i/n)+1)+', kolumna '+(i%n+1));
+     if(can)b.addEventListener('click',e=>{if(e.detail===0)paint(i);});
+     cells.push(b);board.append(b);
+   }
+   function cellAt(e){const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-mirror-cell]');return t&&board.contains(t)?Number(t.dataset.mirrorCell):-1;}
+   function lineTo(i){
+     if(i<0){previous=-1;return;}
+     if(previous<0){paint(i);previous=i;return;}
+     let x=previous%n,y=Math.floor(previous/n),tx=i%n,ty=Math.floor(i/n);
+     let dx=Math.abs(tx-x),sx=x<tx?1:-1,dy=-Math.abs(ty-y),sy=y<ty?1:-1,err=dx+dy;
+     for(;;){paint(y*n+x);if(x===tx&&y===ty)break;const e2=2*err;if(e2>=dy){err+=dy;x+=sx;}if(e2<=dx){err+=dx;y+=sy;}}
+     previous=i;
+   }
+   board.addEventListener('pointerdown',e=>{
+     if(won||drag!==null||e.button!==0)return;
+     const i=cellAt(e);if(!targets.has(i))return;
+     e.preventDefault();drag=e.pointerId;previous=-1;
+     board.setPointerCapture?.(e.pointerId);lineTo(i);
+   });
+   board.addEventListener('pointermove',e=>{if(drag===e.pointerId){e.preventDefault();lineTo(cellAt(e));}});
+   const end=e=>{if(drag===e.pointerId){drag=null;previous=-1;}};
+   board.addEventListener('pointerup',end);board.addEventListener('pointercancel',end);board.addEventListener('lostpointercapture',end);
+   root.append(board);
+   const guide=svgNode('svg');guide.setAttribute('viewBox','0 0 100 100');guide.setAttribute('preserveAspectRatio','none');guide.setAttribute('aria-hidden','true');guide.setAttribute('class','mg-mirror-guide');
+   const path=svgNode('path');path.setAttribute('d',axis==='v'?'M50 0V100':axis==='h'?'M0 50H100':axis==='d'?'M0 0L100 100':axis==='a'?'M100 0L0 100':'M50 0V100M0 50H100');path.setAttribute('fill','none');path.setAttribute('stroke','#7137b8');path.setAttribute('stroke-width','2.3');path.setAttribute('stroke-dasharray','5 3');path.setAttribute('vector-effect','non-scaling-stroke');guide.append(path);root.append(guide);
+   const pal=el('div','mg-palette');palette.forEach((c,i)=>{
+     const b=button(i===0?'✕':'',()=>{chosen=i;[...pal.children].forEach((x,j)=>x.setAttribute('aria-pressed',String(i===j)));},'mg-swatch');b.style.backgroundColor=c;b.setAttribute('aria-label',i===0?'Gumka':'Kolor '+(i));b.setAttribute('aria-pressed',String(i===chosen));pal.append(b);
+   });
+   w.area.append(pal,root);
+   if(l>=2){
+     const check=button('Sprawdź obrazek',()=>{
+       if(won)return;
+       const wrong=target.filter(i=>values[i]!==answer[i]).length;
+       if(wrong===0)finish();
+       else w.status.textContent='Jeszcze '+wrong+' '+(wrong===1?'kratka do poprawienia':'kratek do poprawienia')+'. Spróbuj ponownie!';
+     });
+     check.classList.add('mg-mirror-check');w.area.append(check);
+   }
+   progress();
+ }
+
  function pixels(id){
    const w=work,n=[8,10,12][level],{a:answer,palette}=model(n,id==='mirror');let chosen=1;
    let target=[],values=answer.slice(),shown=true,found=new Set();
