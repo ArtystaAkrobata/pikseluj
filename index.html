@@ -288,6 +288,14 @@ h1, h2, h3, p { margin:0 }
 .monster-save .action { justify-self:start }
 @media(min-width:490px) { .monster-options { padding:12px } .monster-preview { padding:12px } }
 @media(max-width:365px) { .home-tool { padding:7px; gap:5px } .home-tool-icon { width:27px; flex-basis:27px; height:27px } .home-tool strong { font-size:.8rem } .home-tool small { font-size:.68rem } }
+#mini-games .mg-mystery-level{border-top:1px solid #ca975e;padding:10px 0}
+#mini-games .mg-mystery-level h3{margin:0 0 8px;color:#67398c;font-size:1rem}
+#mini-games .mg-mystery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#mini-games .mg-mystery-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 3px;min-width:0}
+#mini-games .mg-mystery-picture{display:grid;place-items:center;width:100%;height:clamp(42px,10vw,76px);border-radius:8px;background:#7541ab;color:#fff4bb;font-size:2rem;font-weight:900}
+#mini-games .mg-mystery-picture svg{height:90%;width:90%}
+#mini-games .mg-mystery-card small{font-size:.68rem}
+#mini-games .mg-mystery-total{font-weight:850;color:#67398c}
 </style>
 <link rel="stylesheet" href="./adventure.css?v=adventure-01">
 <link rel="stylesheet" href="./adventure-premium.css?v=adventure-02">
@@ -3079,7 +3087,7 @@ body.games-adventure-page .site-header{display:none!important}
       <ol id="runs" class="runs" aria-label="Kratki od lewej"></ol>
     </section>
     <div id="mystery-result" class="mystery-result" hidden>
-      <span>Tak wygląda rozwiązanie. Porównaj ze swoim zeszytem.</span><button id="restart-mystery" type="button">Zacznij od nowa</button>
+      <span>Tak wygląda rozwiązanie. Porównaj ze swoim zeszytem.</span><button id="restart-mystery" type="button">Zacznij od nowa</button><button id="more-mysteries" type="button">Kolejne zagadki ›</button>
     </div>
     </div>
     <div class="reader-workspace">
@@ -5016,6 +5024,11 @@ const mystery = readPattern({ id:'zagadka-1', name:'Pingwin w szaliku', art:`
     .............
 ` });
 
+const mysteryPatterns=[{...mystery,level:1},...[{"id":"zagadka-2","name":"Serce","level":0,"art":"..rr.rr..\n.rrrrrrr.\nrrrrrrrrr\nrrrrrrrrr\nrrrrrrrrr\n.rrrrrrr.\n..rrrrr..\n...rrr...\n....r...."},{"id":"zagadka-3","name":"Muchomor","level":0,"art":"....rrr....\n..rrrrrrr..\n.rrwrrrwrr.\nrrrwrrrrrrr\nrrrrrwrrrrr\nrrrrrrrrrrr\n..ccccccc..\n....ccc....\n....ccc....\n...ccccc..."},{"id":"zagadka-4","name":"Lody w wafelku","level":0,"art":"....ppp....\n...ppppp...\n..ppwpppp..\n..ppppppp..\n.ppppppppp.\n.ppppppppp.\n..nnnnnnn..\n...nenen...\n...nenen...\n....nen....\n.....n....."},{"id":"zagadka-5","name":"Rakieta","level":1,"art":".......r.......\n......rrr......\n.....rrrrr.....\n.....wwwww.....\n....wwwwwww....\n....wwbbbww....\n....wwbabww....\n....wwbbbww....\n....wwwwwww....\n...rwwwwwwwr...\n..rrwwwwwwwrr..\n..rrwwwwwwwrr..\n..rrkkkkkkkrr..\n.....oyoyo.....\n......oyo......\n.......y......."},{"id":"zagadka-6","name":"Lisek","level":1,"art":"..o.........o..\n..oo.......oo..\n..oko.....oko..\n..ocoo...ooco..\n..ocoooooooco..\n..ooooooooooo..\n..ookoooookoo..\n..ooocccooooo..\n...oocccccoo...\n....cckcc......\n.....ccc.......\n......c........"},{"id":"zagadka-7","name":"Sowa na gałęzi","level":2,"art":"...nn.........nn...\n...nnn.......nnn...\n...nnnnnnnnnnnnn...\n..nnneeeeeeeeennn..\n..nnecccnecccenn...\n..nnecwknekwcenn...\n..nnecccnecccenn...\n..nnneeeoeeennnn...\n..nnncccccccnnnn...\n..nneecececeennn...\n..nnececececennn...\n...nnececececenn...\n....nnnnnnnnnn.....\n......oy...yo......\n..nnnnnnnnnnnnnn...\n......nn.....nn...."},{"id":"zagadka-8","name":"Zamek z flagami","level":2,"art":"...r.............b...\n...rrr...........bbb.\n...r.............b...\n...k.............k...\n..sss...........sss..\n..s.s...........s.s..\n.sssss....s....sssss.\n.sssss...sss...sssss.\n.sssss..sssss..sssss.\n.sssss..s.s.s..sssss.\n.sssss.sssssss.sssss.\n.ssassssssassssssass.\n.ssassssssassssssass.\n.sssssssssssssssssss.\n.ssssssssnnnssssssss.\n.sssssssnnnnnsssssss.\n.sssssssnnennsssssss.\n.sssssssnnennsssssss.\nddddddddddddddddddddd"},{"id":"zagadka-9","name":"Żółw","level":2,"art":"..............ggg....\n.............ggkgg...\n............ggggggg..\n.....ddddddddggggg...\n...ddggggggggddgg....\n..ddggdggggdggdd.....\n.ddggdldggdldggdd....\n.ddggdldggdldggdd....\n.ddggggggggggggdd....\n..dddddddddddddd.....\n...ggggggggggggg.....\n...ggg......ggg......\n...ggg......ggg......"}].map(readPattern)];
+const mysteryById=id=>mysteryPatterns.find(p=>p.id===id);
+const isMysteryPattern=p=>!!p&&!!mysteryById(p.id);
+const mysteryHref=p=>'#zagadka/'+p.id;
+
 function readPattern({art,...pattern}) {
   const rows = art.trim().split('\n').map(row => row.trim());
   const width = rows[0].length;
@@ -5227,9 +5240,10 @@ let zoomed = false;
 const positions = new Map();
 const storageKey = 'pikseluj/wiersz/';
 const progressKey = pattern => storageKey + pattern.id + (pattern.revision ? '/v' + pattern.revision : '');
-const revealKey = 'pikseluj/rozwiazanie/' + mystery.id;
-let mysteryRevealed = false;
-try { mysteryRevealed = localStorage.getItem(revealKey) === '1'; } catch { /* opcjonalny zapis */ }
+const revealKey=p=>'pikseluj/rozwiazanie/'+p.id;
+const mysteryReveals=new Set(),mysteryCompleted=new Set();
+for(const p of mysteryPatterns){try{if(localStorage.getItem(revealKey(p))==='1'){mysteryReveals.add(p.id);mysteryCompleted.add(p.id);}if(localStorage.getItem('pikseluj/zagadka-ukonczona/'+p.id)==='1')mysteryCompleted.add(p.id);}catch{}}
+const isMysteryRevealed=p=>!!p&&mysteryReveals.has(p.id);
 
 const runWords = {
   '.':['pusta','puste','pustych'],
@@ -5278,8 +5292,8 @@ function runsFor(row) {
 
 function paintGuide() {
   if (!activePattern) return;
-  const isMystery = activePattern === mystery;
-  const concealed = isMystery && !mysteryRevealed;
+  const isMystery = isMysteryPattern(activePattern);
+  const concealed = isMystery && !isMysteryRevealed(activePattern);
   $('row-guide').hidden = isMystery ? !concealed : !showCount;
   if ($('row-guide').hidden) return;
   $('guide-title').textContent = concealed ? 'Wiersz ' + (activeRow + 1) + ' · od lewej' : 'Kratki od lewej';
@@ -5298,9 +5312,9 @@ function paintGuide() {
 }
 
 function syncReaderMode() {
-  const isMystery = activePattern === mystery;
-  const concealed = isMystery && !mysteryRevealed;
-  const solution = isMystery && mysteryRevealed;
+  const isMystery = isMysteryPattern(activePattern);
+  const concealed = isMystery && !isMysteryRevealed(activePattern);
+  const solution = isMystery && isMysteryRevealed(activePattern);
   $('reader').classList.toggle('mystery-reader',isMystery);
   $('board').classList.toggle('solution',solution);
   $('pattern-title').textContent = concealed ? 'Tajemnicze piksele' : activePattern.name;
@@ -5337,9 +5351,9 @@ function setZoom(value) {
 }
 
 function setMysteryReveal(value) {
-  if (activePattern !== mystery || (value && activeRow !== mystery.height - 1)) return;
-  mysteryRevealed = value;
-  try { localStorage.setItem(revealKey,value ? '1' : '0'); } catch { /* opcjonalny zapis */ }
+  if (!isMysteryPattern(activePattern) || (value && activeRow !== activePattern.height - 1)) return;
+  if(value){mysteryReveals.add(activePattern.id);mysteryCompleted.add(activePattern.id);}else mysteryReveals.delete(activePattern.id);
+  try{localStorage.setItem(revealKey(activePattern),value?'1':'0');if(value)localStorage.setItem('pikseluj/zagadka-ukonczona/'+activePattern.id,'1');}catch{}
   syncReaderMode();
   showRow(value ? activeRow : 0);
   window.scrollTo(0,0);
@@ -5416,8 +5430,8 @@ function savedRow(pattern) {
 function showRow(index,{scroll = false, focus = false, remember = true} = {}) {
   if (!activePattern || !rowButtons[index]) return;
   activeRow = index;
-  const isMystery = activePattern === mystery;
-  const solution = isMystery && mysteryRevealed;
+  const isMystery = isMysteryPattern(activePattern);
+  const solution = isMystery && isMysteryRevealed(activePattern);
   rowButtons.forEach((button,i) => {
     button.setAttribute('aria-pressed',String(!solution && i === index));
     button.tabIndex = !solution && i === index ? 0 : -1;
@@ -5477,7 +5491,7 @@ function renderReaderColorCounts(){
 function openPattern(pattern) {
   activePattern = pattern;
   resetPrintPanel();
-  $('back').href = pattern===mystery&&history.state?.pikselujFromHash==='#minigry'?'#minigry':pattern.id===legendaryBunny.id?'#mapa/bonus':campaignReaderContext() ? history.state.pikselujFromHash : history.state?.pikselujFromAlbum ? '#album' : history.state?.pikselujFromGallery ? '#galeria' : pattern.own ? '#moje' : '#galeria';
+  $('back').href = isMysteryPattern(pattern)?(history.state?.pikselujFromAlbum?'#album':'#minigry/mystery'):pattern.id===legendaryBunny.id?'#mapa/bonus':campaignReaderContext() ? history.state.pikselujFromHash : history.state?.pikselujFromAlbum ? '#album' : history.state?.pikselujFromGallery ? '#galeria' : pattern.own ? '#moje' : '#galeria';
   $('reader-edit').href = pattern.own ? '#kreator/' + pattern.id : '#moje';
   $('pattern-size').textContent = sizeText(pattern);
   $('pattern-paper').textContent = '📄 '+patternPaperInfo(pattern)+' · kratka 5 mm';
@@ -5534,7 +5548,7 @@ function openPattern(pattern) {
   setZoom(false);
   window.scrollTo(0,0);
   const resume = history.state?.pikselujResume ? journey.recent.find(p => p.id === pattern.id && p.revision === (pattern.revision || 0))?.row : null;
-  const directRow = Number.isInteger(resume) && resume >= 0 && resume < pattern.height && pattern !== mystery;
+  const directRow = Number.isInteger(resume) && resume >= 0 && resume < pattern.height && !isMysteryPattern(pattern);
   showRow(directRow ? resume : savedRow(pattern),{scroll:directRow,focus:directRow,remember:false});
   if (!directRow) $('pattern-title').focus({preventScroll:true});
 }
@@ -6343,7 +6357,7 @@ function achievementCommit(notify=false){
 function achievementSyncDrawings(notify=false){
   for(const item of journey.completed){
     const existing=achievementState.drawings.find(p=>p.id===item.id);
-    const group=item.id===mystery.id?'mystery':ownId.test(item.id)?'own':patterns.find(p=>p.id===item.id)?.group||'other';
+    const group=mysteryById(item.id)?'mystery':ownId.test(item.id)?'own':patterns.find(p=>p.id===item.id)?.group||'other';
     const colorCount=new Set(item.rows.join('').replace(/\./g,'')).size, area=item.rows.length*item.rows[0].length;
     if(existing){existing.colors=Math.max(existing.colors,colorCount);existing.area=Math.max(existing.area,area);}
     else achievementState.drawings.push({id:item.id,group,colors:colorCount,area});
@@ -6627,7 +6641,7 @@ function writeJourney() {
   catch { return false; }
 }
 function findJournalPattern(id) {
-  if (id === mystery.id) return mysteryRevealed ? mystery : null;
+  const puzzle=mysteryById(id);if(puzzle)return isMysteryRevealed(puzzle)?puzzle:null;
   const gallery = id===legendaryBunny.id?(readCampaign().bonus.locked?null:legendaryBunny):patterns.find(p => p.id === id);
   if (gallery) return gallery;
   const project = studio.projects.find(p => p.id === id);
@@ -6635,7 +6649,7 @@ function findJournalPattern(id) {
 }
 const inAlbum = pattern => journey.completed.some(p => journalStamp(p.id,p.revision) === patternStamp(pattern));
 function updateJourney(pattern,row) {
-  if (pattern === mystery) return;
+  if (isMysteryPattern(pattern)) return;
   const record = {id:pattern.id,revision:pattern.revision || 0,row};
   journey.recent = [record,...journey.recent.filter(p => p.id !== record.id)];
   writeJourney();
@@ -6660,7 +6674,7 @@ function renderJourneyHome() {
   $('album-home-count').textContent = journey.completed.length ? albumCountText(journey.completed.length) : 'Ukończone rysunki';
 }
 function syncFinishStrip() {
-  const hidden = !activePattern || activePattern === mystery && !mysteryRevealed;
+  const hidden = !activePattern || isMysteryPattern(activePattern) && !isMysteryRevealed(activePattern);
   $('finish-strip').hidden = hidden;
   if (hidden) return;
   const saved = inAlbum(activePattern);
@@ -6686,7 +6700,7 @@ function syncFinishStrip() {
   $('finish-status').textContent = required?(saved?'Zrób zdjęcie ukończonego rysunku w zeszycie, aby odblokować kolejny etap.':'Narysuj wzór w zeszycie, a następnie zrób jego zdjęcie.'):proof?'✓ Etap przygody zaliczony zdjęciem!':saved?'Ten rysunek jest już w Twoim albumie.':'Dodaj ten wzór do swojego albumu.';
 }
 $('finish-design').addEventListener('click',() => {
-  if (!activePattern || activePattern === mystery && !mysteryRevealed || inAlbum(activePattern)) return;
+  if (!activePattern || isMysteryPattern(activePattern) && !isMysteryRevealed(activePattern) || inAlbum(activePattern)) return;
   journey.completed.unshift({
     id:activePattern.id,revision:activePattern.revision || 0,name:activePattern.name,
     rows:activePattern.rows.slice(),doneAt:Date.now()
@@ -6862,7 +6876,7 @@ function renderAlbum() {
     const published=findJournalPattern(item.id);
     if(published&&(published.revision||0)===item.revision){
       const link=el('a','action','Zobacz wzór');
-      link.href=published===mystery?'#zagadka':'#wzor/'+item.id;
+      link.href=isMysteryPattern(published)?mysteryHref(published):'#wzor/'+item.id;
       link.setAttribute('aria-label','Zobacz wzór: '+item.name);
       actions.append(link);
     }
@@ -7336,7 +7350,7 @@ function route() {
   const editId = hash.startsWith('#kreator/') ? hash.slice(9) : '';
   const project = studio.projects.find(p => p.id === projectId);
   const editing = studio.projects.some(p => p.id === editId);
-  const target = hash === '#zagadka' ? mystery : campaignPatternById(projectId) || (project && projectPattern(project));
+  const target = hash === '#zagadka' ? mysteryPatterns[0] : hash.startsWith('#zagadka/') ? mysteryById(hash.slice(9)) : campaignPatternById(projectId) || (project && projectPattern(project));
   if (target) {
     if (view === 'reader' && target.id === activePattern?.id && target.revision === activePattern.revision) {
       syncPrintPanelState();
@@ -7451,7 +7465,7 @@ function route() {
   renderJourneyHome();
   document.title = 'Pikseluj — Kraina pikselowych przygód';
   if (previous !== 'gallery') {
-    const card = !old || old.own ? $('studio-launch') : old === mystery ? (matchMedia('(min-width:700px) and (orientation:landscape)').matches ? document.querySelector('.adventure-nav a[href="#minigry"]') : document.querySelector('.reference-bottom-nav a[href="#minigry"]')) : $('card-title-' + old.id)?.closest('a');
+    const card = !old || old.own ? $('studio-launch') : isMysteryPattern(old) ? (matchMedia('(min-width:700px) and (orientation:landscape)').matches ? document.querySelector('.adventure-nav a[href="#minigry"]') : document.querySelector('.reference-bottom-nav a[href="#minigry"]')) : $('card-title-' + old.id)?.closest('a');
     // Ekran startowy zawsze zaczyna się od góry i mieści w jednym widoku.
     // Po wejściu w pełną galerię zachowujemy jej ostatnią pozycję.
     const returningToAllPatterns = $('gallery').classList.contains('adventure-explore');
@@ -7484,6 +7498,10 @@ function initialAppHistory() {
     }else if(currentHash.startsWith('#minigry/')&&miniGames.has(currentHash.slice(9))){
       history.pushState({...root,pikselujIndex:1,pikselujFromHash:'#galeria',pikselujFromGallery:true},'',baseUrl+'#minigry');
       history.pushState({...root,pikselujIndex:2,pikselujFromHash:'#minigry'},'',baseUrl+currentHash);
+    }else if(currentHash==='#zagadka'||currentHash.startsWith('#zagadka/')){
+      history.pushState({...root,pikselujIndex:1,pikselujFromHash:'#galeria',pikselujFromGallery:true},'',baseUrl+'#minigry');
+      history.pushState({...root,pikselujIndex:2,pikselujFromHash:'#minigry'},'',baseUrl+'#minigry/mystery');
+      history.pushState({...root,pikselujIndex:3,pikselujFromHash:'#minigry/mystery'},'',baseUrl+currentHash);
     }else if(currentHash.startsWith('#mapa/')){
       history.pushState({...root,pikselujIndex:1,pikselujFromHash:'#galeria',pikselujFromGallery:true},'',baseUrl+'#mapa');
       history.pushState({...root,pikselujIndex:2,pikselujFromHash:'#mapa'},'',baseUrl+currentHash);
@@ -7633,6 +7651,7 @@ window.addEventListener('resize',() => {
 $('wake-toggle').addEventListener('click',toggleWake);
 $('reveal').addEventListener('click',() => setMysteryReveal(true));
 $('restart-mystery').addEventListener('click',() => setMysteryReveal(false));
+$('more-mysteries').addEventListener('click',()=>{if(navState()?.pikselujFromHash==='#minigry/mystery')navigateBack();else navigateTo('#minigry/mystery',{replace:true});});
 $('previous').addEventListener('click',() => showRow(activeRow - 1,{scroll:true}));
 $('next').addEventListener('click',() => showRow(activeRow + 1,{scroll:true}));
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -7740,11 +7759,11 @@ const miniGames=(()=>{
  ['puzzle','Pikselowe puzzle','Dotknij dwóch fragmentów, aby zamienić je miejscami.', '🔄'],
  ['recall','Zapamiętaj piksele','Zapamiętaj wzór, a potem odtwórz go z pamięci. W razie potrzeby skorzystaj z podglądu.', '⏳'],
  ['diff','Znajdź różnice','Znajdź różniące się elementy i dotknij ich na dowolnym obrazku.', '🔍'],
- ['mystery','Tajemniczy obrazek','Odkrywaj ukryty rysunek wiersz po wierszu.', '❓']
+ ['mystery','Tajemnicze piksele','Odkrywaj ukryty rysunek wiersz po wierszu.', '❓']
  ];
  const levels=['Łatwy','Średni','Trudny'];
  const levelsFor=id=>id==='mirror'?[...levels,'Ekspert']:levels;
- const maxStars=id=>id==='mystery'?1:levelsFor(id).length;
+ const maxStars=id=>levelsFor(id).length;
  const allStars=defs.reduce((n,d)=>n+maxStars(d[0]),0);
  const key='pikseluj:minigames:v1';
  let stats={};try{const x=JSON.parse(localStorage.getItem(key)||'{}');if(x&&typeof x==='object'&&!Array.isArray(x))stats=x;}catch{}
@@ -7755,7 +7774,7 @@ const miniGames=(()=>{
  const pool=patterns.filter(p=>p.width<=32&&p.height<=40);
  const button=(label,fn,cls='mg-btn')=>{const b=el('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;};
  const current=()=>!!mode&&location.hash==='#minigry/'+mode&&!$('mini-games').hidden;
- const has=id=>defs.some(d=>d[0]===id&&id!=='mystery');
+ const has=id=>defs.some(d=>d[0]===id);
  function back(){
    if(navState()?.pikselujFromHash==='#minigry'&&(navState()?.pikselujIndex??0)>0)navigateBack();
    else navigateTo('#minigry',{replace:true});
@@ -7765,7 +7784,7 @@ const miniGames=(()=>{
    open(id);
  }
  const achieved=(id,l)=>!!stats[id+':'+l]?.wins;
- const stars=id=>id==='mystery'?(mysteryRevealed?1:0):levelsFor(id).filter((_,l)=>achieved(id,l)).length;
+ const stars=id=>id==='mystery'?levels.filter((_,l)=>mysteryPatterns.some(p=>p.level===l&&mysteryCompleted.has(p.id))).length:levelsFor(id).filter((_,l)=>achieved(id,l)).length;
  const starText=id=>'★'.repeat(stars(id))+'☆'.repeat(maxStars(id)-stars(id));
 
  function art(id){
@@ -7784,8 +7803,7 @@ const miniGames=(()=>{
    const fill=el('i');fill.style.width=(total/allStars*100)+'%';track.append(fill);summary.append(label,track);
    $('mg-badges').textContent=total>=allStars?'🏆 Mistrz minigier':total>=9?'🏅 Pikselowy gracz • kolejna nagroda: '+allStars+' ★':total>=3?'🏅 Odkrywca zabaw • kolejna nagroda: 9 ★':'Pierwsza nagroda za 3 gwiazdki';
    defs.forEach(d=>{
-     const [id,name]=d;const card=id==='mystery'?el('a','mg-card'):button('',()=>navigateTo('#minigry/'+id),'mg-card');
-     if(id==='mystery')card.href='#zagadka';
+     const [id,name]=d;const card=button('',()=>navigateTo('#minigry/'+id),'mg-card');
      card.append(art(id),el('strong','',name),el('span','mg-stars',starText(id)),el('span','mg-play','▶ Zagraj'));
      grid.append(card);
    });
@@ -7793,6 +7811,7 @@ const miniGames=(()=>{
  }
  function leave(){token++;mode='';}
  function open(id,l=0){
+    if(id==='mystery'){openMystery();return;}
    token++;mode=id;level=l;started=0;won=false;work=null;hub.hidden=true;game.hidden=false;game.replaceChildren();
    const d=defs.find(x=>x[0]===id);
    const top=el('div','mg-toolbar');top.append(button('← Minigry',back,'mg-btn mg-back'),button('Nowa gra',()=>open(id,l)));game.append(top,el('h2','',d[1]),el('p','',d[2]));
@@ -7804,7 +7823,24 @@ const miniGames=(()=>{
    if(id==='memory')memory();else if(id==='puzzle')puzzle();else if(id==='mirror')mirror();else if(id==='diff')differences();else pixels(id);
    window.scrollTo(0,0);
  }
- function finish(){
+ function openMystery(){
+    token++;mode='mystery';hub.hidden=true;game.hidden=false;game.replaceChildren();
+    const top=el('div','mg-toolbar');top.append(button('← Minigry',back,'mg-btn mg-back'));game.append(top,el('h2','','Tajemnicze piksele'),el('p','','Wybierz tajemnicę i odrysuj wskazówki w zeszycie. Obrazek poznasz dopiero na końcu!'),el('p','mg-mystery-total','🔓 Odkryte: '+mysteryCompleted.size+' / '+mysteryPatterns.length));
+    for(let l=0;l<levels.length;l++){
+      const section=el('section','mg-mystery-level'),items=mysteryPatterns.filter(p=>p.level===l);
+      section.append(el('h3','',levels[l]+' · '+items.filter(p=>mysteryCompleted.has(p.id)).length+'/'+items.length));
+      const cards=el('div','mg-mystery-grid');
+      items.forEach((p,i)=>{
+        const solved=mysteryCompleted.has(p.id),row=savedRow(p);
+        const b=button('',()=>navigateTo(mysteryHref(p)),'mg-btn mg-mystery-card');
+        const image=el('span','mg-mystery-picture');if(solved&&isMysteryRevealed(p))image.append(sprite(p));else image.textContent='?';
+        b.append(image,el('strong','','Zagadka '+(i+1)),el('small','',sizeText(p)),el('small','',solved?'✓ Odkryta':row>0?'Wróć · wiersz '+(row+1):'Odkryj'));
+        cards.append(b);
+      });section.append(cards);game.append(section);
+    }
+    document.title='Tajemnicze piksele — Pikseluj';window.scrollTo(0,0);
+  }
+  function finish(){
    if(won||!work||!current())return;won=true;const seconds=Math.max(1,Math.round((Date.now()-started)/1000));
    const k=mode+':'+level,old=stats[k];stats[k]=mode==='mirror'?{...old,wins:(old?.wins||0)+1,mirrorBest:Math.min(old?.mirrorBest||Infinity,seconds),best:old?.best||seconds}:{wins:(old?.wins||0)+1,best:Math.min(old?.best||Infinity,seconds)};
    let saved=true;try{localStorage.setItem(key,JSON.stringify(stats));}catch{saved=false;}
