@@ -7488,15 +7488,17 @@ const miniGames=(()=>{
    });
  }
  function puzzle(){
-   const w=work,n=level+2,p=pick(pool),side=Math.ceil(Math.max(p.width,p.height)/n)*n,step=side/n,ox=(p.width-side)/2,oy=(p.height-side)/2;
-   let order=shuffle(Array.from({length:n*n},(_,i)=>i));if(order.every((x,i)=>x===i))[order[0],order[1]]=[order[1],order[0]];
+   const w=work,n=level+2,p=pick(pool),side=Math.ceil(Math.max(p.width,p.height)/n)*n,step=side/n,ox=Math.floor((p.width-side)/2),oy=Math.floor((p.height-side)/2);
+   const signatures=Array.from({length:n*n},(_,part)=>{let out='';for(let y=0;y<step;y++)for(let x=0;x<step;x++)out+=(p.rows[oy+Math.floor(part/n)*step+y]?.[ox+(part%n)*step+x]||'.');return out;});
+   const correct=(part,i)=>signatures[part]===signatures[i];
+   let order=shuffle(Array.from({length:n*n},(_,i)=>i));if(order.every(correct)){const different=order.findIndex((part,i)=>signatures[part]!==signatures[order[0]]);if(different>=0)[order[0],order[different]]=[order[different],order[0]];}
    let selected=-1,moves=0;const board=el('div','mg-board mg-puzzle');board.style.setProperty('--mg-cols',n);w.area.append(board);
    const render=()=>{
      board.replaceChildren();
      order.forEach((part,i)=>{
-       const b=button('',()=>{if(won)return;if(selected===i){selected=-1;render();return;}if(selected<0){selected=i;render();return;}[order[selected],order[i]]=[order[i],order[selected]];selected=-1;moves++;render();if(order.every((x,j)=>x===j))finish();},'');
+       const b=button('',()=>{if(won)return;if(selected===i){selected=-1;render();return;}if(selected<0){selected=i;render();return;}[order[selected],order[i]]=[order[i],order[selected]];selected=-1;moves++;render();if(order.every(correct))finish();},'');
        const s=sprite(p);s.setAttribute('viewBox',[ox+(part%n)*step,oy+Math.floor(part/n)*step,step,step].join(' '));b.append(s);b.setAttribute('aria-label','Fragment '+(i+1));b.setAttribute('aria-pressed',String(selected===i));board.append(b);
-     });w.status.textContent='Ruchy: '+moves+' · na miejscu: '+order.filter((x,i)=>x===i).length+' / '+order.length;
+     });w.status.textContent='Ruchy: '+moves+' · na miejscu: '+order.filter(correct).length+' / '+order.length;
    };render();
  }
  const motifs=[
@@ -7510,8 +7512,8 @@ const miniGames=(()=>{
  function model(n,sym){
    const base=pick(motifs), palette=['#ffffff',pick(['#6633a0','#2557a1','#197b67','#b84b41']),pick(['#ff9b35','#e76bb8','#58b7e9','#ffcf42']),pick(['#5da83b','#e14457','#6c59cb'])];
    const a=[];for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-     const sx=Math.min(9,Math.floor(x*10/n)), sy=Math.floor(y*base.length/n);
-     a.push(Number(base[sy][sym?Math.min(sx,9-sx):sx])||0);
+     const sx=Math.min(9,Math.floor((sym?Math.min(x,n-1-x):x)*10/n)), sy=Math.floor(y*base.length/n);
+     a.push(Number(base[sy][sx])||0);
    }
    if(!sym&&Math.random()<.5)for(let y=0;y<n;y++){const r=a.slice(y*n,(y+1)*n).reverse();a.splice(y*n,n,...r);}
    return {a,palette};
