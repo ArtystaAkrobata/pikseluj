@@ -8949,8 +8949,27 @@ const miniGames=(()=>{
  function effect(kind){
   if(!prefs.enabled||!prefs.effects||prefs.volume===0||!ctx||ctx.state!=='running'||document.hidden)return;
   const t=ctx.currentTime+.025;
-  const notes=kind==='achievement'?[72,76,79,84,88]:[72,76,79,84];
-  notes.forEach((n,i)=>note(fx,n,t+i*.115,.65,.14,'sine',.025));
+  if(kind!=='achievement'){
+   [72,76,79,84].forEach((n,i)=>note(fx,n,t+i*.115,.65,.14,'sine',.025));
+   return;
+  }
+  // Original celebratory fanfare: rising call, triumphant chord and glittering tail.
+  // Briefly duck only the music, not the effects; respect the user's master volume.
+  if(bus){
+   const musicBus=bus;
+   gainTo(musicBus,.23,.09);
+   setTimeout(()=>{if(bus===musicBus&&prefs.enabled&&!document.hidden)gainTo(musicBus,.72,.55);},1450);
+  }
+  const phrase=[[67,0,.24],[72,.14,.24],[76,.28,.24],[79,.42,.29],[76,.61,.26],[84,.80,1.05]];
+  for(const [n,at,len] of phrase){
+   note(fx,n,t+at,len,.24,'triangle',.023);
+   note(fx,n+12,t+at,len*.72,.055,'sine',.025);
+  }
+  // Rounded bass accents and a rich major chord reinforce the finale.
+  for(const [n,at,len,amp] of [[48,0,.35,.15],[55,.42,.37,.14],[48,.8,1.02,.18],[60,.8,.93,.12],[64,.8,.98,.12],[67,.8,1.03,.12],[72,.8,1.10,.14],[76,.8,1.14,.11]]){
+   note(fx,n,t+at,len,amp,'sine',.045);
+  }
+  [88,91,96].forEach((n,i)=>note(fx,n,t+.98+i*.13,.60,.065,'sine',.024));
  }
  function closePanel(){
   panel().hidden=true;control().setAttribute('aria-expanded','false');
