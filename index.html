@@ -2468,7 +2468,7 @@ body:has(:is(#album,#my-studio,#magic-screen,#editor):not([hidden])) .site-heade
         <button id="editor-zoom" class="action" type="button" aria-pressed="false">Powiększ</button>
         <button id="editor-pan" class="action" type="button" aria-pressed="false" hidden>Przesuwaj</button>
       </div>
-      <p class="studio-small" id="editor-help">Dotknij kratki lub przeciągnij palcem. Na klawiaturze użyj strzałek i spacji.</p>
+      <p class="studio-small" id="editor-help">Dotknij kratki, aby ją pokolorować, lub ponownie tym samym kolorem, aby ją wyczyścić. Możesz też przeciągać palcem.</p>
       <div id="editor-box" class="editor-box"><canvas id="editor-grid" tabindex="0" aria-label="Siatka do rysowania" aria-describedby="editor-help"></canvas></div>
       <p id="editor-position" class="studio-small" role="status" hidden></p>
     </div>
@@ -5400,7 +5400,7 @@ function setEditorPan(value) {
   $('editor-pan').setAttribute('aria-pressed',String(editorPan));
   $('editor-pan').textContent = editorPan ? 'Wróć do rysowania' : 'Przesuwaj';
   $('editor-help').textContent = editorPan ? 'Przesuń planszę palcem w obu kierunkach. Potem naciśnij Wróć do rysowania.' :
-    'Dotknij kratki lub przeciągnij palcem. Przy dużych wzorach naciśnij Powiększ, a następnie przełączaj Rysuj/Przesuwaj.';
+    'Dotknij kratki, aby ją pokolorować. Dotknij ponownie tym samym kolorem, aby ją wyczyścić. Przy dużych wzorach użyj Powiększ i przełączaj Rysuj/Przesuwaj.';
 }
 function openEditor(id) {
   const entry = studio.projects.find(p => p.id === id);
@@ -5547,10 +5547,16 @@ function locatePixel(event) {
   const y = Math.floor((event.clientY - box.top) / box.height * editor.rows.length);
   return x >= 0 && x < editor.rows[0].length && y >= 0 && y < editor.rows.length ? {x,y} : null;
 }
-function finishStroke(pointerId = inkStroke?.id) {
+function finishStroke(pointerId = inkStroke?.id, allowTapToggle = false) {
   if (!inkStroke || pointerId !== inkStroke.id) return;
-  const previous = inkStroke.previous;
+  const {previous,start,pen,moved} = inkStroke;
   inkStroke = null;
+  // Only a completed single-cell tap toggles an already matching pixel.
+  // Drag strokes always paint (or erase) normally, including revisited cells.
+  if (editor && allowTapToggle && !moved && pen !== '.' && previous[start.y][start.x] === pen) {
+    setPixel(start.x,start.y,'.');
+    drawEditor();
+  }
   if (canvas.hasPointerCapture?.(pointerId)) canvas.releasePointerCapture(pointerId);
   if (editor) recordEdit(previous);
 }
@@ -5561,7 +5567,7 @@ canvas.addEventListener('pointerdown',event => {
   event.preventDefault();
   editorCursor = null;
   showEditorCursor();
-  inkStroke = {id:event.pointerId,previous:snapshotEditor(),last:point,pen:selectedPen};
+  inkStroke = {id:event.pointerId,previous:snapshotEditor(),start:point,last:point,pen:selectedPen,moved:false};
   canvas.setPointerCapture?.(event.pointerId);
   strokeLine(point,point,selectedPen);
   drawEditor();
@@ -5569,12 +5575,19 @@ canvas.addEventListener('pointerdown',event => {
 canvas.addEventListener('pointermove',event => {
   if (!inkStroke || event.pointerId !== inkStroke.id) return;
   const point = locatePixel(event);
-  if (!point) { inkStroke.last = null; return; }
+  if (!point) { inkStroke.moved = true; inkStroke.last = null; return; }
+  if (point.x !== inkStroke.start.x || point.y !== inkStroke.start.y) inkStroke.moved = true;
   strokeLine(inkStroke.last || point,point,inkStroke.pen);
   inkStroke.last = point;
   drawEditor();
 });
-for (const eventName of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(eventName,event => finishStroke(event.pointerId));
+canvas.addEventListener('pointerup',event => {
+  if (!inkStroke || event.pointerId !== inkStroke.id) return;
+  const point = locatePixel(event);
+  const sameCell = point && point.x === inkStroke.start.x && point.y === inkStroke.start.y;
+  finishStroke(event.pointerId,Boolean(sameCell));
+});
+for (const eventName of ['pointercancel','lostpointercapture']) canvas.addEventListener(eventName,event => finishStroke(event.pointerId));
 canvas.addEventListener('keydown',event => {
   if (!editor) return;
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
@@ -5594,7 +5607,8 @@ canvas.addEventListener('keydown',event => {
   }
   if (!direction) {
     const previous = snapshotEditor();
-    setPixel(editorCursor.x,editorCursor.y,selectedPen);
+    if (event.repeat) return;
+    setPixel(editorCursor.x,editorCursor.y,editor.rows[editorCursor.y][editorCursor.x] === selectedPen ? '.' : selectedPen);
     recordEdit(previous);
   }
   if (editorZoom) {
