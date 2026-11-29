@@ -8226,6 +8226,126 @@ const miniGames=(()=>{
  }}
  ]
  ];
+
+ // Additional scenes use the same hand-drawn pixel style and deliberate detail changes.
+ const moreDiffScenes=[
+ [
+ {name:'Lody na wakacjach',n:20,bg:'#fff0df',draw(P){
+   const {box,stamp,star,change}=P;
+   stamp(5,2,['...kkkk...','..kppppk..','.kpppmppk.','kppppppppk','kppwpppppk','kppppppppk','.kkkkkkkk.','..ktotk...','..ktttk...','...ktk....','...kok....','....k.....']);
+   star(2,4,'y');star(17,4,'o');
+   stamp(14,14,['.bbb.','bcccb','bcccb','.bbb.']);
+   change(()=>box(9,5,2,2,'v'));change(()=>star(17,4,'.'));change(()=>box(15,15,2,2,'p'));
+ }},
+ {name:'Grzybek w lesie',n:20,bg:'#e6f4cf',draw(P){
+   const {box,stamp,star,change}=P;
+   box(0,17,20,3,'l');
+   stamp(3,3,['....kkkkk....','..kkrrrrrkk..','.krrwwrrrrrk.','krrrwwrrrwrrk','krrrrrrrrwrrk','kkkkkkkkkkkkk','...kwwwwwk...','...kwwwwwk...','...kwwwwwk...','...kkkkkkk...']);
+   stamp(2,14,['.p.','pyp','.p.']);stamp(15,14,['.y.','yoy','.y.']);
+   change(()=>box(7,5,2,2,'r'));change(()=>stamp(15,14,['.b.','byb','.b.']));change(()=>box(10,11,2,1,'t'));
+ }},
+ {name:'Kotek z kłębkiem',n:20,bg:'#f9e9f4',draw(P){
+   const {box,stamp,star,change}=P;
+   stamp(3,2,['kk.......kk','knk.....knk','kttk...kttk','ktttkkktttk','ktttttttttk','kttktttkttk','kttktttkttk','ktptptptptk','.kttktttk.','..kkkkkkk..','..ktttttk..','..ktttttk..','.kktttttkk.','.kkkkkkkkk.']);
+   stamp(14,13,['.vvv.','vmmvv','vmvmv','vvmmv','.vvv.']);
+   star(16,3,'y');star(2,17,'o');
+   change(()=>box(6,7,1,2,'b'));change(()=>stamp(14,13,['.bbb.','bccbb','bcbcb','bbccb','.bbb.']));change(()=>star(16,3,'.'));
+ }},
+ {name:'Żaglówka na jeziorze',n:20,bg:'#dff4ff',draw(P){
+   const {box,stamp,star,change}=P;
+   box(0,14,20,6,'c');box(0,18,20,2,'b');
+   stamp(1,2,['..ww..','.wwww.','wwwwww']);star(17,3,'y');
+   box(9,4,1,11,'n');
+   for(let j=0;j<7;j++)box(10,5+j,j+1,1,'w');
+   for(let j=0;j<5;j++)box(8-j,8+j,j+1,1,'r');
+   stamp(3,14,['kkkkkkkkkkkkkk','.nnnnnnnnnnnn.','..nnnnnnnnnn..','...kkkkkkkk...']);
+   box(2,19,3,1,'w');box(14,16,3,1,'w');
+   change(()=>star(17,3,'o'));change(()=>box(12,10,2,2,'p'));change(()=>box(14,16,3,1,'c'));
+ }}
+ ],
+ [
+ {name:'Pingwin na lodzie',n:24,bg:'#e4f2ff',draw(P){
+   const {box,stamp,star,change}=P;
+   box(0,20,24,4,'c');box(2,19,20,2,'w');
+   stamp(6,3,['....kkkk....','...kkkkkk...','..kkwkkwkk..','..kkkookkk..','..kkkkkkkk..','.kkwwwwwwkk.','kkwwwwwwwwkk','kkwwwwwwwwkk','kkwwwwwwwwkk','.kwwwwwwwwk.','..kwwwwwwk..','..kkkkkkkk..','..oo....oo..']);
+   stamp(3,16,['.bb.','bbbb','.bb.']);stamp(18,16,['.bb.','bbbb','.bb.']);
+   star(3,4,'w');star(20,5,'w');star(18,2,'w');
+   change(()=>box(11,6,2,1,'y'));change(()=>box(9,11,2,2,'s'));change(()=>box(14,15,2,1,'r'));change(()=>star(20,5,'.'));change(()=>stamp(18,16,['.vv.','vvvv','.vv.']));
+ }},
+ {name:'Kaktus na pustyni',n:24,bg:'#fff0d6',draw(P){
+   const {box,stamp,star,change}=P;
+   box(0,18,24,6,'q');box(0,22,24,2,'t');
+   stamp(3,3,['.yyy.','yyyyy','yyyyy','.yyy.']);stamp(16,3,['..ww..','.wwww.','wwwwww']);
+   box(10,5,5,14,'g','k');box(6,10,4,6,'g','k');box(6,8,2,3,'g','k');box(14,12,5,4,'g','k');box(17,9,2,4,'g','k');
+   box(11,6,1,11,'l');box(13,9,1,2,'l');
+   stamp(10,3,['.p.p.','ppppp','.pyp.']);
+   stamp(2,19,['.n.','nnn']);stamp(19,19,['.n.','nnn']);
+   change(()=>stamp(10,3,['.r.r.','rrrrr','.ryr.']));change(()=>box(11,7,1,3,'g'));change(()=>box(17,10,1,2,'l'));change(()=>box(17,4,3,1,'.'));change(()=>stamp(19,19,['.o.','ooo']));
+ }},
+ {name:'Kolorowy pociąg',n:24,bg:'#e1f4ec',draw(P){
+   const {box,stamp,star,change}=P;
+   box(0,19,24,1,'d');for(let x=1;x<24;x+=4)box(x,20,2,2,'n');
+   box(2,10,8,7,'r','k');box(10,12,11,5,'b','k');box(12,9,7,3,'b','k');
+   box(3,11,3,3,'c','k');box(14,10,3,2,'c');box(19,8,2,4,'d','k');box(21,14,2,2,'y');
+   for(const x of [3,7,13,18])stamp(x,16,['.kk.','kssk','kssk','.kk.']);
+   stamp(19,3,['.ww.','wwww']);stamp(2,3,['..ww..','.wwww.','wwwwww']);
+   change(()=>box(4,12,1,1,'v'));change(()=>box(15,10,2,2,'y'));change(()=>box(21,14,2,2,'r'));change(()=>box(14,17,2,2,'o'));change(()=>stamp(19,3,['....','....'],true));
+ }},
+ {name:'Prezent urodzinowy',n:24,bg:'#f8e6f5',draw(P){
+   const {box,stamp,star,change}=P;
+   box(5,10,14,11,'v','k');box(10,11,4,9,'y');box(4,8,16,4,'m','k');box(10,9,4,2,'y');
+   stamp(6,3,['.kkk....kkk.','kyyyk..kyyyk','kyyyykkyyyyk','.kyyyyyyyyk.','..kkkkkkkk..']);
+   stamp(7,14,['.p.','pyp','.p.']);stamp(14,16,['.p.','pyp','.p.']);
+   star(2,4,'o');star(21,5,'y');star(2,19,'b');
+   change(()=>box(7,4,2,1,'o'));change(()=>box(11,16,2,3,'o'));change(()=>stamp(14,16,['.b.','byb','.b.']));change(()=>star(21,5,'.'));change(()=>star(2,19,'g'));
+ }}
+ ],
+ [
+ {name:'Skrzynia piratów',n:28,bg:'#e5efff',draw(P){
+   const {box,stamp,star,change}=P;
+   box(0,23,28,5,'q');box(0,26,28,2,'t');
+   box(4,12,20,12,'n','k');box(5,13,18,2,'t');box(5,19,18,3,'t');
+   box(7,12,3,11,'o','k');box(18,12,3,11,'o','k');
+   stamp(4,6,['...kkkkkkkkkkkkkk...','..knnnnnnnnnnnnnnk..','.knnnnnnnnnnnnnnnnk.','kttttttttttttttttttk','kttttttttttttttttttk','kkkkkkkkkkkkkkkkkkkk']);
+   box(12,14,4,5,'y','k');box(13,16,2,1,'k');
+   stamp(2,23,['.yy.','yyyy','.yy.']);stamp(24,22,['.c.','cbc','.b.']);
+   star(3,4,'y');star(24,4,'y');
+   change(()=>star(24,4,'.'));change(()=>box(8,16,1,2,'y'));change(()=>box(19,21,1,1,'r'));change(()=>box(13,15,2,1,'o'));change(()=>box(7,9,3,1,'o'));change(()=>stamp(24,22,['.p.','pvp','.v.']));change(()=>stamp(2,23,['.oo.','oooo','.oo.']));
+ }},
+ {name:'Podwodny świat',n:28,bg:'#bce9fa',draw(P){
+   const {box,stamp,star,change}=P;
+   box(0,23,28,5,'q');box(0,27,28,1,'t');
+   stamp(3,6,['...kkkk....','..kooyyk..k',' .koyyyyk.k'.trim(),'koykyyyykkk','koyyyyyyyyyk','.koyyyyykkk.','..koyyyk..k.','...kkkk....']);
+   stamp(16,13,['..kkkk....','.kvmmvk..k','kvmkmvkkk.','kvmmmmvvvk','.kvmmvkkk.','..kkkk...k']);
+   for(const [x,y] of [[4,21],[9,20],[23,19]]){box(x,y,1,24-y,'g');box(x-1,y+1,1,2,'l');box(x+1,y+2,1,2,'l');}
+   for(const [x,y] of [[20,3],[23,6],[14,2],[9,3]])stamp(x,y,['.w.','w.w','.w.']);
+   stamp(13,24,['.r.','rrr','.r.']);stamp(19,24,['.o.','ooo','.o.']);
+   change(()=>box(6,9,1,1,'b'));change(()=>box(10,10,2,1,'r'));change(()=>box(18,15,1,1,'b'));change(()=>stamp(23,6,['...','...','...'],true));change(()=>box(9,21,1,2,'o'));change(()=>stamp(13,24,['.v.','vvv','.v.']));change(()=>stamp(19,24,['.b.','bbb','.b.']));
+ }},
+ {name:'Cukiernia z babeczką',n:28,bg:'#fff0e8',draw(P){
+   const {box,stamp,star,change}=P;
+   box(0,22,28,6,'q');box(0,26,28,2,'t');
+   stamp(6,3,['.......kk.......','......krrk......','......krrk......','.......kk.......','.....kkkkkk.....','....kppppppk....','...kppwpppppk...','..kppppppppppk..','.kppmmppmmppppk.','kpppmmppmmpppppk','kppppppppppppppk','.kkkkkkkkkkkkkk.','..knnttnnttnnk..','..knnttnnttnnk..','...knttnnttnk...','...knttnnttnk...','....kkkkkkkk....']);
+   stamp(2,18,['.bb.','bccb','bccb','.bb.']);stamp(23,18,['.vv.','vmmv','vmmv','.vv.']);
+   star(3,3,'y');star(24,3,'o');star(24,11,'y');
+   change(()=>box(13,4,2,2,'v'));change(()=>box(10,11,2,2,'b'));change(()=>box(17,12,2,1,'w'));change(()=>box(12,17,2,2,'o'));change(()=>stamp(2,18,['.rr.','rppr','rppr','.rr.']));change(()=>star(24,11,'.'));change(()=>star(3,3,'b'));
+ }},
+ {name:'Stacja kosmiczna',n:28,bg:'#dce3f7',draw(P){
+   const {box,stamp,star,change}=P;
+   star(2,3,'y');star(25,4,'y');star(4,24,'w');star(24,24,'w');
+   stamp(20,1,['..vv..','.vmmv.','vmmmmv','vmmmmv','.vmmv.','..vv..']);
+   box(11,4,6,19,'s','k');box(12,6,4,4,'c','k');box(12,12,4,4,'b','k');box(12,18,4,3,'d','k');
+   box(2,9,9,7,'b','k');box(17,9,9,7,'b','k');
+   for(const x of [4,7,19,22])box(x,10,1,5,'c');
+   box(3,12,7,1,'d');box(18,12,7,1,'d');
+   box(13,1,2,3,'d');box(12,1,4,1,'r');
+   stamp(2,19,['.ooo.','oyyyo','.ooo.']);stamp(21,19,['.ooo.','oyyyo','.ooo.']);
+   change(()=>box(13,1,2,1,'y'));change(()=>box(13,7,2,2,'v'));change(()=>box(7,10,1,2,'w'));change(()=>box(22,13,1,2,'m'));change(()=>stamp(21,19,['.bbb.','bcccb','.bbb.']));change(()=>star(4,24,'.'));change(()=>box(22,3,2,2,'p'));
+ }}
+ ]
+ ];
+ moreDiffScenes.forEach((list,l)=>diffScenes[l].push(...list));
+
  let lastDiff=[];
  function makeDiffScene(scene){
    const {n,bg}=scene,base=Array(n*n).fill(bg),edits=[];
@@ -8278,8 +8398,8 @@ const miniGames=(()=>{
      // Keyboard can move a cursor and confirm its position without revealing solutions.
      root.tabIndex=0;let cursor=0;const focus=el('span','mg-diff-cursor');focus.hidden=true;focus.style.width=100/n+'%';focus.style.height=100/n+'%';root.append(focus);
      const show=()=>{focus.hidden=false;focus.style.left=100*(cursor%n)/n+'%';focus.style.top=100*Math.floor(cursor/n)/n+'%';};
-     root.addEventListener('focus',show);root.addEventListener('blur',()=>focus.hidden=true);
-     root.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter',' '].includes(e.key)){e.preventDefault();if(e.key==='Enter'||e.key===' '){choose(cursor);return;}const x=cursor%n,y=Math.floor(cursor/n);cursor=e.key==='ArrowLeft'?y*n+Math.max(0,x-1):e.key==='ArrowRight'?y*n+Math.min(n-1,x+1):e.key==='ArrowUp'?Math.max(0,y-1)*n+x:Math.min(n-1,y+1)*n+x;show();}});
+     root.addEventListener('pointerdown',()=>focus.hidden=true);root.addEventListener('blur',()=>focus.hidden=true);
+     root.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter',' '].includes(e.key)){e.preventDefault();show();if(e.key==='Enter'||e.key===' '){choose(cursor);return;}const x=cursor%n,y=Math.floor(cursor/n);cursor=e.key==='ArrowLeft'?y*n+Math.max(0,x-1):e.key==='ArrowRight'?y*n+Math.min(n-1,x+1):e.key==='ArrowUp'?Math.max(0,y-1)*n+x:Math.min(n-1,y+1)*n+x;show();}});
      boards.push(root);return root;
    }
    w.area.append(el('p','mg-diff-name',scene.name));
