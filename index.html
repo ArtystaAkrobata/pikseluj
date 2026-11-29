@@ -1341,6 +1341,16 @@ body.reference-ready:has(#gallery:not([hidden]):not(.adventure-explore) .referen
   }
 }
 </style>
+<style>
+#world-map .campaign-token.hero-portrait.campaign-victory-token{
+  left:10%;top:67.9%;bottom:auto;transform:translate(-50%,-100%);z-index:4;
+}
+@media (orientation:landscape) and (min-width:600px){
+  #world-map .campaign-token.hero-portrait.campaign-victory-token{
+    left:14.2%;top:85.5%;
+  }
+}
+</style>
 </head>
 <body>
 <header class="site-header" id="galeria">
@@ -5863,6 +5873,15 @@ function renderCampaignFields(campaign){
     chest.append(el('span','campaign-bonus-label',campaign.bonus.complete?'✓ Mistrz gry':'Skrzynia mistrzów'));
   }
   fieldLayer.append(chest);
+  // Po finale stopy wybranej postaci stoją na osobnym punkcie zwycięzcy,
+  // wskazanym na zrzutach: skała w pionie, kamienny podest w poziomie.
+  if(campaign.finished){
+    const avatar=el('span','hero-portrait campaign-token campaign-victory-token');
+    avatar.setAttribute('role','img');
+    avatar.setAttribute('aria-label','Zwycięzca przygody: '+heroDisplayName());
+    paintHero(avatar,heroSelected);
+    fieldLayer.append(avatar);
+  }
   // Cienki łącznik porządkuje drogę tam, gdzie ilustracja nie ma już ścieżki.
   const path=svgNode('polyline');
   // Punkty wskazane na zrzutach tworzą jedną trasę bez dodatkowych odgałęzień.
