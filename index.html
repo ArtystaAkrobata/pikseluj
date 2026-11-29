@@ -2621,6 +2621,26 @@ body:has(#magic-drawing-dialog[open]){overflow:hidden}
  #magic-drawing-dialog #magic-drawing-art{grid-column:1;grid-row:1}
 }
 </style>
+<style id="pikseluj-success-style">
+.pixel-success-layer{position:fixed;inset:0;z-index:11000;display:grid;place-items:center;overflow:hidden;pointer-events:none;padding:10px}
+.pixel-success-card{position:relative;z-index:1;box-sizing:border-box;width:min(92vw,360px);max-height:calc(100% - 12px);overflow:auto;padding:14px 14px 16px;text-align:center;color:#542e1b;background:linear-gradient(145deg,#fff9df,#ffe2a1);border:4px solid #e8b44e;border-radius:22px;box-shadow:0 4px #8e4d24,0 8px 26px #14271c88,inset 0 0 0 2px #fff5d5;animation:pixel-success-pop .38s cubic-bezier(.15,.9,.35,1.2) both}
+.pixel-success-layer.has-actions .pixel-success-card{pointer-events:auto}
+.pixel-success-star{display:block;color:#a26320;font-size:clamp(1.5rem,6vh,2.4rem);line-height:1;margin-bottom:4px}
+.pixel-success-card h2{margin:0;color:#7540a5;font:800 clamp(1.6rem,6vw,2.4rem)/1.15 DynaPuff,system-ui,sans-serif}
+.pixel-success-card p{margin:6px 0;font-weight:800;font-size:.95rem;line-height:1.35}
+.pixel-success-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:12px}
+.pixel-success-actions button{flex:1 1 125px;min-height:40px;padding:6px 9px;border:2px solid #ffe2a1;border-radius:12px;color:#fff9e6;font-weight:800;background:linear-gradient(#c17be1,#8f3cb5 48%,#602174);box-shadow:0 3px #643320;font-size:.8rem}
+.pixel-success-actions button:first-child{background:linear-gradient(#a5df70,#57a632,#2d741e)}
+.pixel-success-actions button:last-child{flex-basis:100%;background:#fff4d4;color:#6b4026;border-color:#d6a359;box-shadow:none}
+.pixel-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.pixel-confetti i{position:absolute;top:-16px;left:var(--x);width:var(--size);height:var(--size);background:var(--color);box-shadow:inset 0 0 0 1px #ffffff42;opacity:0;animation:pixel-confetti-fall var(--duration) var(--delay) ease-in both}
+.pixel-success-board{animation:pixel-success-glow 1.25s ease-out}
+@keyframes pixel-success-pop{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes pixel-confetti-fall{0%{opacity:1;transform:translate(0,-12px) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translate(var(--drift),calc(100vh + 30px)) rotate(var(--spin))}}
+@keyframes pixel-success-glow{0%,100%{filter:none}35%{filter:drop-shadow(0 0 9px #f4c34d) drop-shadow(0 0 4px #fff6a0)}}
+@media(orientation:landscape) and (max-height:430px){.pixel-success-card{padding:8px 12px 10px}.pixel-success-star{font-size:1.45rem}.pixel-success-card h2{font-size:1.65rem}.pixel-success-card p{margin:4px 0}.pixel-success-actions{margin-top:7px;gap:5px}.pixel-success-actions button{min-height:34px}}
+@media(prefers-reduced-motion:reduce){.pixel-success-card,.pixel-success-board{animation:none}.pixel-confetti{display:none}}
+</style>
 </head>
 <body>
 <div id="pikseluj-launch-intro" aria-hidden="true">
@@ -5389,12 +5409,14 @@ function setZoom(value) {
 
 function setMysteryReveal(value) {
   if (!isMysteryPattern(activePattern) || (value && activeRow !== activePattern.height - 1)) return;
+  const newlyRevealed=value&&!isMysteryRevealed(activePattern);
   if(value){mysteryReveals.add(activePattern.id);mysteryCompleted.add(activePattern.id);}else mysteryReveals.delete(activePattern.id);
   try{localStorage.setItem(revealKey(activePattern),value?'1':'0');if(value)localStorage.setItem('pikseluj/zagadka-ukonczona/'+activePattern.id,'1');}catch{}
   syncReaderMode();
   showRow(value ? activeRow : 0);
   window.scrollTo(0,0);
   $('pattern-title').focus({preventScroll:true});
+  if(newlyRevealed)showPixelSuccess('Tajemnica odkryta!',{board:$('reader-preview')});
 }
 
 let wakeWanted = false;
@@ -6751,6 +6773,7 @@ $('finish-design').addEventListener('click',() => {
   $('finish-status').textContent = ok ? (required?'Rysunek w albumie — do zaliczenia etapu potrzebne jest jeszcze zdjęcie.':'Brawo! Rysunek trafił do albumu.') : 'Rysunek dodano do albumu w tej karcie. ' + inheritedNotice;
   $('album-feedback').textContent = ok ? 'Dodano nowy rysunek.' : inheritedNotice;
   if(ok)achievementSyncDrawings(true);
+  showPixelSuccess('Rysunek ukończony!',{board:$('reader-preview')});
   // Po oznaczeniu pracy jako ukończonej pokaż od razu opcje aparatu.
   // Następna klatka pozwala przeglądarce ułożyć nowo odsłonięte przyciski.
   requestAnimationFrame(() => {
@@ -6818,6 +6841,7 @@ async function handlePhotoFile(input) {
     await PikselujPhotos.save(key,picture);
     const wasConfirmed=achievementRecordPhoto(key,true,input.id==='album-camera-input');
     if(view==='album') renderAlbum();
+    if(wasConfirmed&&view==='reader')showPixelSuccess('Etap przygody ukończony!');
     photoStatus(wasConfirmed?'📷 Etap zaliczony! Kolejny etap przygody został odblokowany.': '📷 Zdjęcie zapisane! Znajdziesz je w Kolekcji i możesz je tam powiększyć lub wymienić.');
   }catch(error){
     photoStatus('Nie udało się zapisać zdjęcia: '+(error?.message||'brak miejsca lub problem z aparatem')+'.');
@@ -7375,6 +7399,7 @@ function showScreen(next) {
   $('hero-screen').hidden = next !== 'hero';
 }
 function route() {
+  dismissPixelSuccess();
   if ($('magic-drawing-dialog').open) $('magic-drawing-dialog').close();
   if ($('reader-board-dialog').open) closeReaderBoard();
   lastRoutedIndex=navState()?.pikselujIndex??0;
@@ -7789,6 +7814,58 @@ $('reader-zoom-plus').addEventListener('click',()=>readerDialogZoom(Number($('re
 $('reader-zoom-reset').addEventListener('click',()=>readerDialogZoom(100));
 
 
+// Shared, local-only completion animation. No network, sound or game-state changes.
+let pixelSuccessLayer=null,pixelSuccessTimer=0,pixelSuccessGlowTimer=0,pixelSuccessBoards=[];
+function dismissPixelSuccess(){
+ clearTimeout(pixelSuccessTimer);clearTimeout(pixelSuccessGlowTimer);
+ pixelSuccessLayer?.remove();pixelSuccessLayer=null;
+ for(const board of pixelSuccessBoards)board.classList.remove('pixel-success-board');
+ pixelSuccessBoards=[];
+}
+function showPixelSuccess(message,{detail='',actions=[],board=null}={}){
+ dismissPixelSuccess();
+ const layer=el('div','pixel-success-layer'+(actions.length?' has-actions':''));
+ const confetti=el('div','pixel-confetti');confetti.setAttribute('aria-hidden','true');
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const palette=['#f5c64c','#9c59d0','#ed82b3','#73cce6','#76c966','#fff2ad'];
+  for(let i=0;i<44;i++){
+   const p=el('i');
+   p.style.setProperty('--x',(i*100/44+Math.random()*2)+'%');
+   p.style.setProperty('--size',(6+Math.random()*8)+'px');
+   p.style.setProperty('--color',palette[i%palette.length]);
+   p.style.setProperty('--drift',(-65+Math.random()*130)+'px');
+   p.style.setProperty('--spin',(-480+Math.random()*960)+'deg');
+   p.style.setProperty('--duration',(1050+Math.random()*350)+'ms');
+   p.style.setProperty('--delay',(Math.random()*180)+'ms');
+   confetti.append(p);
+  }
+ }
+ const card=el('div','pixel-success-card');
+ const announcement=el('div');announcement.setAttribute('role','status');announcement.setAttribute('aria-live','polite');
+ const star=el('span','pixel-success-star','✦ ★ ✦');star.setAttribute('aria-hidden','true');
+ announcement.append(star,el('h2','','Brawo!'),el('p','',message));
+ if(detail)announcement.append(el('p','',detail));
+ card.append(announcement);
+ if(actions.length){
+  const buttons=el('div','pixel-success-actions');
+  for(const [label,action] of [...actions,['Zobacz planszę',()=>{}]]){
+   const b=el('button','',label);b.type='button';
+   b.addEventListener('click',()=>{dismissPixelSuccess();action();});
+   buttons.append(b);
+  }
+  card.append(buttons);
+ }
+ layer.append(confetti,card);document.body.append(layer);pixelSuccessLayer=layer;
+ if(board){
+  pixelSuccessBoards=Array.isArray(board)?board:[board];
+  for(const node of pixelSuccessBoards)node.classList.add('pixel-success-board');
+  pixelSuccessGlowTimer=setTimeout(()=>{for(const node of pixelSuccessBoards)node.classList.remove('pixel-success-board');pixelSuccessBoards=[];},1450);
+ }
+ setTimeout(()=>confetti.remove(),1650);
+ if(!actions.length)pixelSuccessTimer=setTimeout(dismissPixelSuccess,2600);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pixelSuccessLayer){dismissPixelSuccess();}});
+
 const miniGames=(()=>{
  const defs=[
  ['memory','Pikselowe Memory','Odkryj wszystkie pary.', '🃏'],
@@ -7831,6 +7908,7 @@ const miniGames=(()=>{
    return a;
  }
  function renderHub(){
+   dismissPixelSuccess();
    token++;mode='';hub.hidden=false;game.hidden=true;game.replaceChildren();
    paintHero($('mg-hero'),heroSelected);$('mg-hero-name').textContent=heroDisplayName();
    grid.replaceChildren();
@@ -7849,6 +7927,7 @@ const miniGames=(()=>{
  }
  function leave(){token++;mode='';}
  function open(id,l=0){
+   dismissPixelSuccess();
     if(id==='mystery'){openMystery();return;}
    token++;mode=id;level=l;started=0;won=false;work=null;hub.hidden=true;game.hidden=false;game.replaceChildren();
    const d=defs.find(x=>x[0]===id);
@@ -7886,6 +7965,10 @@ const miniGames=(()=>{
    const controls=el('div','mg-toolbar');controls.append(button('Zagraj ponownie',()=>open(mode,level)),button('Wybierz grę',back));
    if(level<levelsFor(mode).length-1)controls.append(button('Następny poziom',()=>open(mode,level+1)));
    work.result.append(b,controls);
+   const completedMode=mode,completedLevel=level;
+   const actions=[['Jeszcze raz',()=>open(completedMode,completedLevel)],['Inna gra',back]];
+   if(completedLevel<levelsFor(completedMode).length-1)actions.push(['Następny poziom',()=>open(completedMode,completedLevel+1)]);
+   showPixelSuccess('Poziom ukończony!',{detail:'Czas: '+seconds+' s'+(saved?'':' · zapis niedostępny'),actions,board:[...work.area.querySelectorAll('.mg-board,.mg-diff-compare')]});
  }
  function memory(){
    const w=work,n=[6,8,10][level],selected=shuffle(pool).slice(0,n),cards=shuffle([...selected,...selected]);let first=null,busy=false,pairs=0,moves=0;
