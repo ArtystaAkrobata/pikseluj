@@ -2540,6 +2540,29 @@ body.games-adventure-page .site-header{display:none!important}
  #mini-games .mg-card strong{padding:0 1px}
 }
 </style>
+<style id="mg-centered-header">
+#mini-games .mg-head{
+ grid-template-columns:clamp(48px,16vw,76px) minmax(0,1fr) clamp(48px,16vw,76px);
+ align-items:center;gap:6px;min-height:90px;padding:10px 8px;
+}
+#mini-games .mg-head .mg-sign{
+ box-sizing:border-box;justify-self:center;width:100%;max-width:250px;min-width:0;
+ padding:8px 4px 9px;
+}
+#mini-games .mg-sign h1{font-size:clamp(1.25rem,5.4vw,2rem);line-height:1.12;white-space:nowrap;outline:none}
+#mini-games .mg-sign small{font-size:clamp(.52rem,2.4vw,.72rem);line-height:1.2}
+#mini-games .mg-hero{justify-self:center;width:100%;min-width:0}
+#mini-games .mg-hero .hero-portrait{width:clamp(44px,15vw,66px);height:auto;aspect-ratio:1}
+#mini-games .mg-home{justify-self:center;width:clamp(38px,11vw,48px);min-height:clamp(38px,11vw,48px)}
+@media(orientation:landscape) and (min-width:600px){
+ #mini-games .mg-head{grid-template-columns:56px minmax(0,1fr) 56px;min-height:0;padding:4px 8px;gap:6px}
+ #mini-games .mg-head .mg-sign{max-width:220px;padding:5px 6px}
+ #mini-games .mg-sign h1{font-size:clamp(1.05rem,4.4vh,1.65rem)}
+ #mini-games .mg-sign small{display:none}
+ #mini-games .mg-hero .hero-portrait{width:36px}
+ #mini-games .mg-home{width:36px;min-height:36px}
+}
+</style>
 </head>
 <body>
 <div id="pikseluj-launch-intro" aria-hidden="true">
@@ -2730,7 +2753,7 @@ body.games-adventure-page .site-header{display:none!important}
 
   <section id="mini-games" class="studio" aria-labelledby="games-title" hidden>
     <div class="mg-shell">
-      <header class="mg-head"><a href="#galeria" class="mg-home" aria-label="Strona główna">⌂</a><div class="mg-sign"><h1 id="games-title" tabindex="-1">Pikselowa Kraina Zabaw</h1><small>✦ Wybierz swoją minigrę ✦</small></div><div class="mg-hero"><span id="mg-hero" class="hero-portrait" aria-hidden="true"></span><strong id="mg-hero-name"></strong></div></header>
+      <header class="mg-head"><div class="mg-hero"><span id="mg-hero" class="hero-portrait" aria-hidden="true"></span><strong id="mg-hero-name"></strong></div><div class="mg-sign"><h1 id="games-title" tabindex="-1">Minigry</h1><small>✦ Wybierz swoją minigrę ✦</small></div><a href="#galeria" class="mg-home" aria-label="Strona główna">⌂</a></header>
       <div id="mg-hub"><div id="mg-summary" class="mg-summary"></div><div id="mg-grid" class="mg-grid"></div><div id="mg-badges" class="mg-badges"></div></div>
       <div id="mg-game" class="mg-game" hidden></div>
       <nav id="mg-nav" class="ach-nav mg-nav" aria-label="Nawigacja przygody"></nav>
