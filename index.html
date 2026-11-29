@@ -1434,6 +1434,90 @@ body:has(#reader-board-dialog[open]){overflow:hidden}
 #reader-dialog-dock .dock{position:static}
 }
 </style>
+<style id="reader-adventure-illustrated">
+@media screen{
+/* Reusable illustrated frame: the corners never stretch with panel height. */
+body:has(#reader:not([hidden])){
+ background:linear-gradient(180deg,#07372b20,#092e2ad9 50%,#092e2ad0),url('./assets/ach-terrain.webp') center top/cover fixed no-repeat,#123d35!important;
+}
+body:has(#reader:not([hidden])) .site-header .topbar{padding:9px 0 5px}
+#reader{
+ --reader-paper:url('./assets/ach-paper-texture.webp') center/cover,#ffe5a9;
+ --gold-frame:url('./assets/reader-golden-frame.svg');
+ --leaf-art:url('./assets/reader-leaf-ornament.svg');
+ --wood:repeating-linear-gradient(3deg,#5d2c171a 0 1px,transparent 2px 12px,#f5c78025 13px 15px,transparent 16px 27px),linear-gradient(180deg,#df9b53,#af622e 44%,#88421e 79%,#74381a);
+ width:min(940px,100% - 14px);padding-top:4px;
+}
+#reader :is(.reader-mission,.reader-tool-panel,.reader-board-panel,.legend,.finish-strip,.row-guide,.print-panel,.mystery-result){
+ position:relative;border:10px solid #d6a049;border-image:var(--gold-frame) 30 stretch;
+ border-radius:15px;background:var(--reader-paper);background-clip:padding-box;
+ box-shadow:0 4px 5px #082a23a0;margin-bottom:12px;padding:8px;
+}
+#reader :is(.reader-mission,.reader-tool-panel,.reader-board-panel,.finish-strip)::after{
+ content:"";position:absolute;top:-15px;right:-8px;width:62px;height:40px;background:var(--leaf-art) center/contain no-repeat;z-index:3;pointer-events:none;
+}
+#reader .reader-board-panel::after{width:44px;height:30px;top:-13px;right:24px}
+#reader .reader-mission::before{
+ content:"";position:absolute;bottom:-12px;left:-9px;width:51px;height:35px;background:var(--leaf-art) center/contain no-repeat;transform:scaleX(-1) rotate(12deg);pointer-events:none;z-index:2;
+}
+#reader .reader-head{
+ background:radial-gradient(ellipse at 42% 32%,#fff5ce,#f3d28a);
+ border:1px solid #c38a3f;border-radius:12px 9px 12px 9px;padding:6px;box-shadow:0 2px #c18b43,inset 0 1px #fff8df;margin-bottom:10px;
+}
+#reader .reader-head h1{font-size:clamp(1.13rem,5vw,2.1rem);color:#54251d;text-shadow:0 1px #fff6d5}
+#reader-preview{border:3px solid #d29a49;box-shadow:0 2px #8f4e24,inset 0 0 0 1px #fff1b7;transform:rotate(-3deg)}
+#reader-difficulty{border:2px solid #e6b959;box-shadow:0 2px #6a277b,inset 0 1px #e9b5fa;border-radius:8px}
+#reader .paper-guide{background:#fff0c1a8;border-color:#c49a59;line-height:1.35}
+#reader .reader-ribbon,#reader .legend h2,#reader .finish-strip>div:first-child strong{
+ border:2px solid #f1c15f;border-radius:10px;
+ box-shadow:0 3px #8d4a20,inset 0 1px #fff2bbaa,inset 0 -2px #572d1555;
+ color:#fff8df;text-shadow:0 2px 1px #4f2719;
+ font-family:DynaPuff,system-ui,sans-serif;font-weight:800;
+}
+#reader .reader-ribbon{background:linear-gradient(#bd78df,#8b38b9 48%,#672383);min-height:33px;padding:6px 9px}
+#reader .reader-expand,#reader .reader-dialog-head .reader-ribbon,#reader .legend h2,#reader .finish-strip>div:first-child strong{
+ background:var(--wood);
+}
+#reader .reader-expand{padding-right:10px}
+#reader .legend h2,#reader .finish-strip>div:first-child strong{display:block;text-align:center;padding:6px;font-size:clamp(.85rem,3.8vw,1.15rem);margin:0 0 10px;overflow-wrap:anywhere}
+#reader .legend h2::before{content:"✎ ";color:#ffe49b}
+#reader .finish-strip>div:first-child strong::before{content:"🏆 "}
+#reader .reader-tool-panel{padding-top:5px}
+#reader .reader-tools .tool-toggle,#reader .finish-actions .action,#reader .finish-photo-buttons button,#reader .controls button,#reader .reader-zoom-bar button{
+ border:2px solid #ffe29a;border-radius:13px;
+ background:linear-gradient(180deg,#fff8db50 0%,transparent 34%),linear-gradient(180deg,var(--top),var(--mid) 44%,var(--bottom) 88%);
+ box-shadow:0 3px var(--shade),0 0 0 1px #754018,inset 0 2px #fff8c988,inset 0 -3px #35240a33;
+ min-height:43px;font-weight:850;font-size:clamp(.7rem,2.5vw,.9rem);
+}
+#reader .reader-tools .tool-toggle svg{width:21px;height:21px;filter:drop-shadow(0 1px 1px #29173388)}
+#reader .reader-board-panel{padding:4px}
+#reader .board{border:1px solid #bd975d;box-shadow:inset 0 1px 4px #785a2620;background:#fffdf7}
+#reader .legend li{background:linear-gradient(#fffae7,#f6dfb4);box-shadow:0 1px #a77a3b55,inset 0 1px white;border:1px solid #c79854}
+#reader .legend i{border-radius:3px;box-shadow:inset 0 1px #ffffff77}
+#reader .finish-strip{grid-template-columns:minmax(0,1fr);align-items:start;gap:10px}
+#reader .finish-strip>div{min-width:0}
+#reader .finish-photo-buttons{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#reader .finish-photo-buttons button{width:100%}
+#reader .finish-photo-label{font-family:DynaPuff,system-ui,sans-serif}
+#reader .dock{background:var(--wood);border:3px solid #d89d4c;box-shadow:inset 0 1px #ffe4a0,0 -2px 9px #0e2928b0;padding:6px 5px 8px}
+#reader .row-status{border:2px solid #c98d3c;background:linear-gradient(#fff5d5,#eec681);box-shadow:inset 0 1px #fff9e2,0 2px #85451f}
+#reader .controls :is(#next,#reveal):enabled{background:linear-gradient(#b5ed65,#56ad2f 45%,#2f791e)}
+#reader-board-dialog{background:var(--reader-paper);border:9px solid #d6a049;border-image:var(--gold-frame) 30 stretch;box-shadow:0 10px 35px #0c211bbb;padding:6px}
+#reader-dialog-content .legend,#reader-dialog-content .row-guide{border-width:7px;padding:6px;margin:6px 1px}
+#reader-dialog-content .board{padding:3px}
+#reader .reader-dialog-head .reader-ribbon{padding:6px 5px}
+#reader .reader-zoom-bar{background:linear-gradient(#fff1c8,#efd096);border:2px solid #cda163}
+@media(min-width:650px){
+ #reader .reader-workspace{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);gap:10px}
+ #reader .finish-strip{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:13px}
+ #reader .finish-strip>div:first-child{grid-column:1/-1}
+ #reader .finish-actions{grid-column:1}
+ #reader .finish-photo-options:not([hidden]){grid-column:2;border-top:0;border-left:1px solid #c99a52;margin:0;padding:0 0 0 12px}
+ #reader .finish-strip:has(.finish-photo-options[hidden]) .finish-actions{grid-column:1/-1}
+}
+@media(max-width:390px){#reader{width:calc(100% - 10px)}#reader :is(.reader-mission,.reader-tool-panel,.reader-board-panel,.legend,.finish-strip){border-width:7px;padding:6px}#reader .reader-board-panel{padding:3px}#reader .reader-head{gap:5px;padding:4px}#reader .reader-head h1{font-size:clamp(1.04rem,4.7vw,1.3rem)}#reader .reader-board-panel::after{display:none}}
+}
+</style>
 </head>
 <body>
 <header class="site-header" id="galeria">
