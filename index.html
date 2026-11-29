@@ -611,6 +611,7 @@ body.ach-adventure-page .site-header{display:none!important}
 .ach-scene-back{position:absolute!important;left:5.5%;top:0;width:11%;height:17%;min-width:40px;min-height:36px;margin:0!important;z-index:5}
 .ach-scene-home{position:absolute;left:31%;top:0;width:38%;height:19%;z-index:5}
 .hero-portrait{background-image:url('./assets/ach-heroes-transparent.webp?v=1')!important;background-size:300% 200%;background-repeat:no-repeat;border-radius:0!important}
+.hero-portrait.hero-wizard-girl{background-image:var(--wizard-girl-sprite,url('./assets/ach-heroes-transparent.webp?v=1'))!important}
 #achievements-screen .ach-avatar-link{position:absolute;bottom:0;left:0;display:block;width:31%;height:69%;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;filter:drop-shadow(0 2px 2px #173a47aa)}
 #achievements-screen .ach-avatar-link .hero-portrait{position:absolute;bottom:0;left:0;width:100%;height:auto;aspect-ratio:1}
 #achievements-screen .ach-avatar-link strong{position:absolute;bottom:2px;left:5%;right:5%;background:#fff0c7;border:1px solid #a36925;border-radius:7px;padding:1px 3px;color:#482b18;font-size:clamp(.63rem,2.4vw,.84rem);box-shadow:0 1px 2px #64331e80}
@@ -6014,7 +6015,59 @@ try{heroName=cleanHeroName(localStorage.getItem(heroNameKey));}catch{}
 function heroDisplayName(){return heroName||heroChoices[heroSelected];}
 let heroSelected=0;
 try{const saved=localStorage.getItem(heroKey);if(saved!==null&&/^[0-7]$/.test(saved)&&heroAvailable(Number(saved)))heroSelected=Number(saved);}catch{}
+// Clear the enclosed pale background between the wizard girl's wand and hair.
+// Work only inside this small region of the original 660x440 sprite sheet.
+function clearWizardGirlGap(pixels,w,h){
+  if(w!==660||h!==440)return 0;
+  const left=38,right=76,top=340,bottom=393;
+  const eligible=(x,y)=>{
+    if(x<left||x>right||y<top||y>bottom)return false;
+    const i=(y*w+x)*4,r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+    return pixels[i+3]>0&&Math.min(r,g,b)>=165&&Math.max(r,g,b)-Math.min(r,g,b)<=55;
+  };
+  let seed=null,nearest=Infinity;
+  for(let y=350;y<=388;y++)for(let x=48;x<=70;x++){
+    if(!eligible(x,y))continue;
+    const d=(x-59)**2+(y-371)**2;
+    if(d<nearest){nearest=d;seed=[x,y];}
+  }
+  if(!seed)return 0;
+  const queue=[seed],seen=new Set([seed[1]*w+seed[0]]);
+  for(let k=0;k<queue.length;k++){
+    const [x,y]=queue[k];
+    for(const [nx,ny] of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]]){
+      const id=ny*w+nx;
+      if(!seen.has(id)&&eligible(nx,ny)){seen.add(id);queue.push([nx,ny]);}
+    }
+  }
+  if(queue.length<8||queue.length>1200)return 0;
+  for(const [x,y] of queue)pixels[(y*w+x)*4+3]=0;
+  return queue.length;
+}
+let wizardGirlSpriteRequested=false;
+function prepareWizardGirlSprite(){
+  if(wizardGirlSpriteRequested)return;
+  wizardGirlSpriteRequested=true;
+  const img=new Image();
+  img.onload=()=>{
+    try{
+      const canvas=document.createElement('canvas');
+      canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});
+      if(!ctx)return;
+      ctx.drawImage(img,0,0);
+      const data=ctx.getImageData(0,0,canvas.width,canvas.height);
+      if(!clearWizardGirlGap(data.data,canvas.width,canvas.height))return;
+      ctx.putImageData(data,0,0);
+      document.documentElement.style.setProperty('--wizard-girl-sprite','url("'+canvas.toDataURL('image/png')+'")');
+    }catch(error){console.warn('Wizard portrait transparency:',error);}
+  };
+  img.onerror=()=>{wizardGirlSpriteRequested=false;};
+  img.src='./assets/ach-heroes-transparent.webp?v=1';
+}
 function paintHero(node,index){
+  node.classList.toggle('hero-wizard-girl',index===3);
+  if(index===3)prepareWizardGirlSprite();
   node.classList.toggle('master-hero-preview',index>=6&&!campaignMasterHeroArt[index-6]);
   if(index>=6&&campaignMasterHeroArt[index-6]){
     node.style.setProperty('background-image','url("'+campaignMasterHeroArt[index-6]+'")','important');
@@ -6129,8 +6182,9 @@ function renderAchievements(){
   syncHero();
   const stats=achievementStats(achievementState);
   const total=achievementRules.filter(r=>Object.hasOwn(achievementState.earned,r.id)).length;
-  const ranks=[[60,'Legenda pikseli'],[30,'Mistrz pikseli'],[15,'Wielki twórca'],[5,'Mały twórca'],[1,'Pikselowy artysta'],[0,'Mały odkrywca']];
-  $('ach-rank').textContent=ranks.find(r=>stats.drawings>=r[0])[1];
+  // One source of truth for drawing badges and the player's drawing rank.
+  const rank=achievementRules.filter(r=>r.group==='Rysowanie'&&r.metric==='drawings'&&stats.drawings>=r.target).reduce((best,r)=>!best||r.target>best.target?r:best,null);
+  $('ach-rank').textContent=rank?.name||'Mały odkrywca';
   $('ach-total').textContent=total+' / '+achievementRules.length;
   $('ach-percent').textContent=Math.round(100*total/achievementRules.length)+'%';
   $('ach-filter-earned').textContent='('+total+')';$('ach-filter-pending').textContent='('+(achievementRules.length-total)+')';
