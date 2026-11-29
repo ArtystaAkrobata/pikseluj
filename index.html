@@ -2730,7 +2730,7 @@ body.map-adventure-page #piksel-music-control,body.games-adventure-page #piksel-
    <strong>Wybierz melodię</strong>
    <button type="button" data-music-track="adventure" aria-pressed="false"><span aria-hidden="true">✨</span><span>Magiczna kraina</span><span class="music-selected" aria-hidden="true">✓</span></button>
    <button type="button" data-music-track="games" aria-pressed="true"><span aria-hidden="true">🎵</span><span>Wesołe piksele</span><span class="music-selected" aria-hidden="true">✓</span></button>
-   <button type="button" data-music-track="drawing" aria-pressed="false"><span aria-hidden="true">🌿</span><span>Leśna przygoda</span><span class="music-selected" aria-hidden="true">✓</span></button>
+   <button type="button" data-music-track="drawing" aria-pressed="false"><span aria-hidden="true">🎈</span><span>Pikselowy festyn</span><span class="music-selected" aria-hidden="true">✓</span></button>
   </div>
  </div>
 </div>
@@ -8810,8 +8810,8 @@ const miniGames=(()=>{
  const tracks={
   adventure:{name:'Magiczna kraina',bpm:88,chords:[[48,55,60,64,67],[45,52,57,60,64],[41,48,53,57,60],[43,50,55,59,62],[48,55,60,64,67],[52,55,59,64,67],[41,48,53,57,60],[43,50,55,59,62]],
    tunes:[[72,null,76,79,null,76,74,null],[72,null,69,72,null,76,null,74],[72,null,69,65,null,69,72,null],[74,null,71,67,null,69,71,null],[76,null,79,84,null,81,79,null],[76,null,71,76,null,79,null,74],[72,null,77,81,null,77,76,null],[74,null,71,69,null,67,null,null]]},
-  drawing:{name:'Leśna przygoda',bpm:80,chords:[[48,55,60,64,67],[43,50,55,59,62],[45,52,57,60,64],[41,48,53,57,60],[48,55,60,64,67],[41,48,53,57,60],[43,50,55,59,62],[48,55,60,64,67]],
-   tunes:[[76,null,79,81,79,null,76,null],[74,null,71,74,79,null,74,null],[72,null,76,79,76,null,72,null],[69,null,72,77,76,null,72,null],[76,79,null,84,81,null,79,null],[77,null,81,79,76,null,72,null],[74,null,79,77,74,null,71,null],[72,null,76,79,72,null,null,null]]},
+  drawing:{name:'Pikselowy festyn',bpm:116,chords:[[53,60,65,69,72],[60,67,72,76,79],[58,65,70,74,77],[53,60,65,69,72],[50,57,62,65,69],[58,65,70,74,77],[60,67,72,76,79],[53,60,65,69,72]],
+   tunes:[[77,81,84,null,81,77,79,81],[79,76,72,76,79,null,84,79],[82,81,77,null,74,77,81,82],[81,77,72,77,81,null,77,null],[81,84,86,84,81,null,77,74],[77,81,82,null,86,82,81,77],[79,84,88,84,79,77,76,null],[77,81,84,null,77,null,null,null]]},
   games:{name:'Wesołe piksele',bpm:100,chords:[[55,62,67,71,74],[52,59,64,67,71],[48,55,60,64,67],[50,57,62,66,69],[55,62,67,71,74],[48,55,60,64,67],[57,64,69,72,76],[50,57,62,66,69]],
    tunes:[[79,null,76,74,71,null,74,null],[76,79,null,76,71,null,67,null],[72,null,76,79,76,null,72,null],[74,78,null,81,78,null,74,null],[71,null,74,79,81,null,79,null],[76,null,79,84,79,null,76,null],[72,76,null,81,76,null,72,null],[74,null,78,76,74,null,null,null]]}
  };
@@ -8898,11 +8898,16 @@ const miniGames=(()=>{
    if(k===0)for(const n of ch.slice(2,5))note(bus,n,t,beat*3.45,.020,'sine',.25);
    if(k%2===0){
     const n=ch[[2,3,4,3][k/2]];
-    note(bus,n,t,beat*.86,id==='drawing'?.043:.052,'triangle',.035);
+    note(bus,n,t,id==='drawing'?beat*.48:beat*.86,id==='drawing'?.045:.052,'triangle',.035);
    }
    if((k===3||k===7)&&id!=='drawing')note(bus,ch[4],t,beat*.45,.023,'sine',.035);
+   if(id==='drawing'&&k%2===1){
+    // Offbeat plucked chord for a buoyant, gentle dance rhythm.
+    note(bus,ch[2],t,beat*.34,.028,'triangle',.025);
+    note(bus,ch[3],t,beat*.34,.021,'sine',.025);
+   }
    if(mel!=null){
-    const len=id==='drawing'?beat*1.08:beat*.86;
+    const len=id==='drawing'?beat*.46:beat*.86;
     note(bus,mel,t,len,.102,'sine',.033);
     note(bus,mel,t,beat*.48,.023,'triangle',.025);
     note(bus,mel+12,t,Math.min(.35,len),.015,'sine',.025);
