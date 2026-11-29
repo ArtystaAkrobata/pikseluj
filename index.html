@@ -7728,7 +7728,7 @@ const miniGames=(()=>{
  ['mirror','Magiczne odbicie','Odtwórz brakującą część obrazka zgodnie z osią symetrii.', '🦋'],
  ['missing','Zaginione piksele','Wybierz kolor i uzupełnij zaginione kratki.', '🧩'],
  ['puzzle','Pikselowe puzzle','Dotknij dwóch fragmentów, aby zamienić je miejscami.', '🔄'],
- ['recall','Zapamiętaj piksele','Przyjrzyj się wzorowi i odtwórz go z pamięci.', '⏳'],
+ ['recall','Zapamiętaj piksele','Zapamiętaj wzór, a potem odtwórz go z pamięci. W razie potrzeby skorzystaj z podglądu.', '⏳'],
  ['diff','Znajdź różnice','Dotknij zmienionych kratek na prawym obrazku.', '🔍'],
  ['mystery','Tajemniczy obrazek','Odkrywaj ukryty rysunek wiersz po wierszu.', '❓']
  ];
@@ -8090,8 +8090,43 @@ const miniGames=(()=>{
    progress();
  }
 
+
+ // Recall has its own small, deliberately readable patterns.
+ const recallSettings=[
+   {n:4,secs:15,hints:2,patterns:[
+     ['Serce','1..1|1111|.11.|....',['#e3444d']],
+     ['Krzyżyk',' .1..|111.|.1..|....'.trim(),['#318bc9']],
+     ['Strzałka','.1..|111.|.1..|.1..',['#479a51']],
+     ['Schodki','....|1...|11..|111.',['#9057ce']],
+     ['Diament','.1..|111.|.1..|....',['#ff913c']],
+     ['Litera T','111.|.1..|.1..|.1..',['#318bc9']],
+     ['Chorągiewka','111.|1...|1...|1...',['#e3444d']]
+   ]},
+   {n:6,secs:12,hints:1,patterns:[
+     ['Kwiat','......|..1...|.121..|..1...|..2...|.22...',['#ff8fb6','#479a51']],
+     ['Dom','..11..|.1111.|111111|.2222.|.2..2.|.2222.',['#e3444d','#318bc9']],
+     ['Grzybek','..11..|.1111.|111111|..22..|..22..|......',['#e3444d','#ffda4c']],
+     ['Lody','.111..|11111.|11111.|.222..|..2...|......',['#ff8fb6','#c08644']],
+     ['Rakieta','..11..|..11..|.1111.|.1111.|.2..2.|..22..',['#318bc9','#ff913c']],
+     ['Wiśnie','...2..|..22..|.2..2.|11..11|11..11|......',['#e3444d','#479a51']]
+   ]},
+   {n:8,secs:10,hints:1,patterns:[
+     ['Grzybek','........|..1111..|.112211.|11111111|...33...|...33...|..3333..|........',['#e3444d','#fff0ad','#b98650']],
+     ['Zamek','........|.1....1.|.11..11.|.111111.|.122221.|.122221.|.123321.|.111111.',['#9057ce','#8de1f1','#c08644']],
+     ['Rakieta','...11...|..1111..|..1221..|..1221..|..1111..|.111111.|.1.33.1.|...33...',['#318bc9','#8de1f1','#ff913c']],
+     ['Kwiat','........|...11...|..1221..|.122221.|..1221..|...33...|..333...|...3....',['#e3444d','#ffda4c','#479a51']],
+     ['Choinka','...11...|..1111..|...11...|..1211..|.111111.|.112111.|...33...|........',['#479a51','#ffda4c','#8d5338']],
+     ['Łódka','...1....|...11...|...111..|...1111.|...1....|22222222|.222222.|..3333..',['#ffda4c','#8d5338','#318bc9']]
+   ]}
+ ];
+ let lastRecall=null;
+ function recallModel(l){
+   const config=recallSettings[l],list=config.patterns.filter(p=>p[0]!==lastRecall);
+   const p=pick(list.length?list:config.patterns);lastRecall=p[0];
+   return {a:p[1].split('|').flatMap(row=>[...row].map(c=>Number(c)||0)),palette:['#ffffff',...p[2]]};
+ }
  function pixels(id){
-   const w=work,n=[8,10,12][level],{a:answer,palette}=model(n,id==='mirror');let chosen=1;
+   const w=work,recall=id==='recall'?recallSettings[level]:null,n=recall?recall.n:[8,10,12][level],{a:answer,palette}=recall?recallModel(level):model(n,id==='mirror');let chosen=1,remainingHints=recall?.hints||0,peeking=false;
    let target=[],values=answer.slice(),shown=true,found=new Set();
    const colored=answer.map((v,i)=>v?i:-1).filter(i=>i>=0);
    if(id==='mirror'){target=answer.map((v,i)=>i%n>=n/2?i:-1).filter(i=>i>=0);}
@@ -8115,17 +8150,24 @@ const miniGames=(()=>{
        b.setAttribute('aria-label','Wiersz '+(Math.floor(i/n)+1)+', kolumna '+(i%n+1));root.append(b);
      });return root;
    }
-   function update(){const count=target.filter(i=>values[i]===answer[i]).length;w.status.textContent='Poprawne kratki: '+count+' / '+target.length;if(count===target.length)finish();}
+   function update(){if(recall){const count=colored.filter(i=>values[i]===answer[i]).length;const errors=target.filter(i=>values[i]!==0&&values[i]!==answer[i]).length;w.status.textContent='Poprawne kolorowe kratki: '+count+' / '+colored.length+(errors?' · błędy: '+errors:'');if(count===colored.length&&errors===0)finish();return;}const count=target.filter(i=>values[i]===answer[i]).length;w.status.textContent='Poprawne kratki: '+count+' / '+target.length;if(count===target.length)finish();}
    function renderPaint(){
      w.area.replaceChildren(board(values,true));
      const pal=el('div','mg-palette');palette.forEach((c,i)=>{
        const b=button(i===0?'✕':'',()=>{chosen=i;[...pal.children].forEach((x,j)=>x.setAttribute('aria-pressed',String(i===j)));},'mg-swatch');b.style.background=c;b.setAttribute('aria-label',i===0?'Biała kratka':'Kolor '+(i+1));b.setAttribute('aria-pressed',String(i===chosen));pal.append(b);
-     });w.area.append(pal);update();
+     });w.area.append(pal);if(recall){const hint=button('Podejrzyj wzór ('+remainingHints+')',peek);hint.disabled=remainingHints===0;w.area.append(hint);}update();
+   }
+   function peek(){
+     if(!recall||won||peeking||remainingHints<=0||w.token!==token||!current())return;
+     peeking=true;remainingHints--;w.area.replaceChildren(board(answer,false));
+     const close=()=>{if(!peeking||w.token!==token||!current())return;peeking=false;renderPaint();};
+     w.area.append(button('Wróć do rysowania',close));w.status.textContent='Przypomnij sobie wzór – 4 s';
+     setTimeout(close,4000);
    }
    if(id==='diff'){
      const compare=el('div','mg-compare');const left=el('div'),right=el('div');left.append(el('small','','Wzór'),board(answer,false));right.append(el('small','','Znajdź różnice tutaj'),board(values,true,true));compare.append(left,right);w.area.append(compare);w.status.textContent='Różnice: 0 / '+target.length;
    }else if(id==='recall'){
-     const secs=[8,6,4][level];w.area.append(board(answer,false));const hide=()=>{if(!shown||w.token!==token||!current())return;shown=false;values=answer.map(()=>0);started=Date.now();renderPaint();};
+     const secs=recall.secs;w.area.append(board(answer,false));const hide=()=>{if(!shown||w.token!==token||!current())return;shown=false;values=answer.map(()=>0);started=Date.now();renderPaint();};
      w.area.append(button('Jestem gotowy!',hide));w.status.textContent='Zapamiętaj wzór – masz '+secs+' s';let left=secs;
      const tick=()=>{if(!shown||w.token!==token||!current())return;left--;if(left<=0)hide();else{w.status.textContent='Zapamiętaj wzór – '+left+' s';setTimeout(tick,1000);}};setTimeout(tick,1000);
    }else renderPaint();
