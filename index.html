@@ -7953,6 +7953,15 @@ const miniGames=(()=>{
    const choices=available.filter(p=>p.id!==lastMirror[l]);
    const p=pick(choices.length?choices:available.length?available:pool);
    lastMirror[l]=p.id;
+   if(l===2&&p.id==='rakieta'){
+     // Upright rocket designed for exact vertical reflection, independent of gallery art.
+     const rows=["..........",".........k","........kr",".......krr","......krrr",".....krrrr",".....kkkkk",".....ksccc",".....kscbb",".....kscbb",".....ksccc",".....kssss",".....kssds","....kkssds","...krkssds","..krrkssds","..krrrkkkk","...kkkkkoy","......koyy","........ky"];
+     const symbols=".krsbcdoy";
+     const palette=["#ffffff","#243047","#e7494b","#d5dfe8","#3983c9","#8de3f3","#a0afc4","#ff8a36","#ffda4c"];
+     const answer=rows.flatMap(row=>[...row+row.split('').reverse().join('')].map(c=>symbols.indexOf(c)));
+     const target=Array.from({length:400},(_,i)=>i).filter(i=>i%20>=10);
+     return {n:20,axis:'v',palette,answer,target,name:p.name};
+   }
    const cellColor=(x,y)=>{
      const k=p.rows[y]?.[x];
      return k&&k!=='.'?(colors[k]?.[0]||'#ffffff').toLowerCase():'#ffffff';
