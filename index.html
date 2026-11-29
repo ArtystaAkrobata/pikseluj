@@ -8924,8 +8924,7 @@ const miniGames=(()=>{
   }
  }
  function setScreen(screen){
-  const next=screen==='games'?'games':['reader','magic','editor','monster'].includes(screen)?'drawing':'adventure';
-  if(next!==trackId){trackId=next;if(unlocked&&prefs.enabled)startTrack();}
+  // One uninterrupted soundtrack throughout Pikseluj. Navigation never restarts it.
   ui();
   const p=panel();if(p&&!p.hidden)closePanel();
  }
