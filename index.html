@@ -2969,6 +2969,7 @@ body.map-adventure-page #piksel-music-control,body.games-adventure-page #piksel-
         <p class="hero-name-help">Puste pole przywraca nazwę postaci.</p>
         <p id="hero-status" role="status" aria-live="polite" hidden></p>
       </form>
+      <button id="piksel-stats-settings" type="button" class="action" style="font-size:.8rem;margin:6px auto;max-width:100%" hidden>Dla rodzica: statystyki</button>
       </div>
       <div class="hero-gallery-panel">
         <h2 class="hero-gallery-heading">Wybierz postać</h2>
@@ -3292,6 +3293,40 @@ body.map-adventure-page #piksel-music-control,body.games-adventure-page #piksel-
   </form>
 </dialog>
 <div id="print-pages" aria-hidden="true"></div>
+<dialog id="piksel-stats-dialog" aria-labelledby="piksel-stats-title" style="width:min(420px,92vw);max-height:85dvh;overflow:auto;border:1px solid #d5e0d7;border-radius:18px;padding:20px;background:#fff;color:#173b2c">
+  <h2 id="piksel-stats-title" style="font-size:1.2rem;margin:0 0 10px">Dla rodzica lub opiekuna</h2>
+  <p>Możesz dobrowolnie pomóc twórcy Pikseluj, włączając zbiorcze statystyki korzystania z aplikacji.</p>
+  <p>Liczymy otwarcia, wykryte instalacje, użycie funkcji i oznaczenia rysunków jako ukończone. Nie przesyłamy imion, zdjęć, nazw rysunków ani identyfikatorów urządzeń. Dostawca infrastruktury Cloudflare przetwarza dane techniczne potrzebne do obsługi połączenia.</p>
+  <p>Wybór zapisuje się na tym urządzeniu. Granie nie wymaga zgody, a ustawienie można zmienić w każdej chwili tutaj. Wcześniejsze zbiorcze liczniki nie są przypisane do osoby.</p>
+  <p id="piksel-stats-state" role="status" style="font-weight:bold"></p>
+  <div style="display:grid;gap:8px">
+    <button id="piksel-stats-enable" type="button" class="action primary">Jestem rodzicem/opiekunem — włącz statystyki</button>
+    <button id="piksel-stats-disable" type="button" class="action">Nie zgadzam się / wyłącz statystyki</button>
+    <button id="piksel-stats-close" type="button" class="action">Zamknij</button>
+  </div>
+</dialog>
+<script src="./admin/telemetry.js?v=1" data-endpoint="https://pikseluj-admin.kael87-ak.workers.dev/event"></script>
+<script>
+(() => {
+  // Only the family GitHub Pages edition is enabled until other origins are configured.
+  if(location.origin!=='https://artystaakrobata.github.io'||!window.PikselujStats)return;
+  const key='pikseluj:parent-stats-consent:v1';
+  const byId=id=>document.getElementById(id);
+  const settings=byId('piksel-stats-settings'), dialog=byId('piksel-stats-dialog'), state=byId('piksel-stats-state');
+  let allowed=false;
+  try {allowed=localStorage.getItem(key)==='yes'}catch{}
+  const refresh=()=>{state.textContent=allowed?'Statystyki są włączone.':'Statystyki są wyłączone.';byId('piksel-stats-enable').disabled=allowed;};
+  const apply=(value)=>{allowed=value;if(value)window.PikselujStats.enable();else window.PikselujStats.disable();refresh();};
+  const choose=(value)=>{try{localStorage.setItem(key,value?'yes':'no')}catch{}apply(value);dialog.close();};
+  settings.hidden=false;
+  settings.addEventListener('click',()=>{refresh();dialog.showModal()});
+  byId('piksel-stats-enable').addEventListener('click',()=>choose(true));
+  byId('piksel-stats-disable').addEventListener('click',()=>choose(false));
+  byId('piksel-stats-close').addEventListener('click',()=>dialog.close());
+  window.addEventListener('storage',e=>{if(e.key===key||e.key===null)apply(e.key===key&&e.newValue==='yes')});
+  apply(allowed);
+})();
+</script>
 <script src="./album-photos.js?v=photos-01"></script>
 <script src="./magic-premium-core.js?v=premium-v2c"></script>
 <script src="./magic-curated-data.js?v=animals-v3b"></script>
@@ -7220,7 +7255,7 @@ $('finish-design').addEventListener('click',() => {
     'Nie udało się zapisać albumu w pamięci. ' + inheritedNotice;
   $('finish-status').textContent = ok ? (required?'Rysunek w albumie — do zaliczenia etapu potrzebne jest jeszcze zdjęcie.':'Brawo! Rysunek trafił do albumu.') : 'Rysunek dodano do albumu w tej karcie. ' + inheritedNotice;
   $('album-feedback').textContent = ok ? 'Dodano nowy rysunek.' : inheritedNotice;
-  if(ok)achievementSyncDrawings(true);
+  if(ok){achievementSyncDrawings(true);window.PikselujStats?.event('drawing');}
   showPixelSuccess('Rysunek ukończony!',{board:$('reader-preview')});
   // Po oznaczeniu pracy jako ukończonej pokaż od razu opcje aparatu.
   // Następna klatka pozwala przeglądarce ułożyć nowo odsłonięte przyciski.
@@ -7823,6 +7858,10 @@ function renderWorldMap(id=''){
 
 let view = 'gallery';
 function showScreen(next) {
+  if(view!==next){
+    const event=({map:'map',games:'minigame',album:'collection',magic:'magic'})[next];
+    if(event)window.PikselujStats?.event(event);
+  }
   if(view==='games'&&next!=='games')miniGames.leave();
   if (view === 'album' && next !== 'album') {
     // Zwolnij pamięć zajmowaną przez zdjęcia, gdy użytkownik opuszcza Kolekcję.
