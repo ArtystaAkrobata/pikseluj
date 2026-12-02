@@ -44,7 +44,8 @@ export default {async fetch(req,env) {
   }
   if(url.pathname!=="/" && url.pathname!=="/admin")return response("Not found",404);
   if(req.method!=="GET")return response("Method not allowed",405);
-  if(!env.ADMIN_PASSWORD || env.ADMIN_PASSWORD.length<24)return response("Panel nie został skonfigurowany.",503);
+  if(typeof env.ADMIN_PASSWORD!=="string" || !env.ADMIN_PASSWORD) return response("Konfiguracja A1: brak sekretu ADMIN_PASSWORD w aktywnej wersji.",503);
+  if(env.ADMIN_PASSWORD.length<24) return response("Konfiguracja A2: sekret nie spełnia wymogu długości.",503);
   if(!await auth(req,env))return response("Pikseluj Admin — zaloguj się.",401,{"WWW-Authenticate":'Basic realm="Pikseluj Admin", charset="UTF-8"'});
   if(!env.DB)return html("<h1>Brak połączenia z bazą</h1><p>Dodaj binding DB w Cloudflare.</p>",503);
   const days=[7,30,90].includes(Number(url.searchParams.get("days")))?Number(url.searchParams.get("days")):30;
