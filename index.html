@@ -3332,6 +3332,7 @@ body:has(#gallery[hidden],#gallery.adventure-explore) :is(#piksel-coffee-setting
 <script>
 (() => {
   const key='pikseluj:parent-stats-consent:v1';
+  const creatorKey='pikseluj:creator-no-stats:v1';
   const byId=id=>document.getElementById(id);
   const settings=byId('piksel-stats-settings'), dialog=byId('piksel-stats-dialog'), state=byId('piksel-stats-state');
   // Separate support dialog; no payment links open without a deliberate action.
@@ -3348,16 +3349,53 @@ body:has(#gallery[hidden],#gallery.adventure-explore) :is(#piksel-coffee-setting
     byId('piksel-stats-unavailable').hidden=false;
     return;
   }
-  let allowed=false;
-  try {allowed=localStorage.getItem(key)==='yes'}catch{}
-  const refresh=()=>{state.textContent=allowed?'Statystyki są włączone.':'Statystyki są wyłączone.';byId('piksel-stats-enable').disabled=allowed;};
-  const apply=(value)=>{allowed=value;if(value)window.PikselujStats.enable();else window.PikselujStats.disable();refresh();};
-  const choose=(value)=>{try{localStorage.setItem(key,value?'yes':'no')}catch{}apply(value);dialog.close();};
+  let allowed=false,creator=false,creatorSaved=true;
+  const readPreferences=()=>{
+    try {
+      creator=localStorage.getItem(creatorKey)==='yes';
+      allowed=localStorage.getItem(key)==='yes';
+    }catch{}
+  };
+  readPreferences();
+  // Local opt-out only; this link does not confer any administrator privileges.
+  // Handle it before enabling telemetry so even this opening is excluded.
+  const url=new URL(location.href);
+  const creatorAction=url.searchParams.get('tryb');
+  if(creatorAction==='tworcy'||creatorAction==='normalny'){
+    creator=creatorAction==='tworcy';
+    allowed=false;
+    try {
+      localStorage.setItem(key,'no');
+      if(creator)localStorage.setItem(creatorKey,'yes');
+      else localStorage.removeItem(creatorKey);
+    }catch{creatorSaved=false;}
+    if(creatorSaved){
+      url.searchParams.delete('tryb');
+      try{history.replaceState(history.state,'',url.pathname+url.search+url.hash)}catch{}
+    }
+  }
+  const refresh=()=>{
+    state.textContent=creator?(creatorSaved?'Tryb twórcy aktywny — to urządzenie nie jest zliczane.':'Tryb twórcy aktywny tylko w tej sesji — nie udało się zapisać ustawienia.'):(allowed?'Statystyki są włączone.':'Statystyki są wyłączone.');
+    byId('piksel-stats-enable').disabled=creator||allowed;
+  };
+  const apply=()=>{
+    if(allowed&&!creator)window.PikselujStats.enable();
+    else window.PikselujStats.disable();
+    refresh();
+  };
+  const choose=(value)=>{
+    if(value&&creator)return;
+    allowed=value;
+    try{localStorage.setItem(key,value?'yes':'no')}catch{}
+    apply();dialog.close();
+  };
   settings.addEventListener('click',refresh);
   byId('piksel-stats-enable').addEventListener('click',()=>choose(true));
   byId('piksel-stats-disable').addEventListener('click',()=>choose(false));
-  window.addEventListener('storage',e=>{if(e.key===key||e.key===null)apply(e.key===key&&e.newValue==='yes')});
-  apply(allowed);
+  window.addEventListener('storage',e=>{
+    if(e.key===key||e.key===creatorKey||e.key===null){readPreferences();apply();}
+  });
+  apply();
 })();
 </script>
 <script src="./album-photos.js?v=photos-01"></script>
