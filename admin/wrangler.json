@@ -1,0 +1,23 @@
+{
+  "name": "pikseluj-admin",
+  "account_id": "abf0dd4fbbd26a28cd026534d32e92cf",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-02",
+  "workers_dev": true,
+  "keep_vars": true,
+  "observability": {
+    "enabled": false
+  },
+  "triggers": {
+    "crons": [
+      "15 3 * * *"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pikseluj-stats",
+      "database_id": "RESOLVE_EXISTING_DB_VIA_DEPLOY_SCRIPT"
+    }
+  ]
+}
