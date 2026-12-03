@@ -27,7 +27,19 @@ async function auth(req,env) {
 const css = `*{box-sizing:border-box}body{margin:0;background:#f2f5ef;color:#173b2c;font:16px system-ui,sans-serif}main{max-width:980px;margin:auto;padding:20px}header{background:#163e2e;color:white;padding:22px;border-radius:20px}h1{font-size:27px;margin:6px 0}h2{font-size:19px;margin:22px 0 12px}.muted{opacity:.8;font-size:13px}form{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0;align-items:end}label{display:grid;gap:4px}select,button{font:inherit;padding:10px;border:1px solid #c8d8ca;border-radius:10px;background:white;color:#163e2e}button{background:#24664a;color:white;font-weight:700}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.tile,.panel{background:white;border:1px solid #dce5dc;border-radius:15px;padding:15px}.value{font-size:30px;font-weight:800;margin-top:8px}.barrow{display:grid;grid-template-columns:52px 1fr 40px;gap:8px;align-items:center;margin:8px 0;font-size:12px}.track{background:#e8efe7;height:12px;border-radius:8px;overflow:hidden}.bar{height:100%;background:#4b9b70;border-radius:8px}a{color:inherit}footer{margin:20px 0;font-size:13px;line-height:1.55}.chart{max-height:440px;overflow:auto}@media(max-width:480px){main{padding:12px}.grid{grid-template-columns:1fr 1fr}.tile{padding:12px}.value{font-size:26px}}`;
 function page(title,body){return '<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#163e2e"><title>'+esc(title)+'</title><style>'+css+'</style></head><body><main>'+body+'</main></body></html>'}
 function html(body,status=200){return response(page("Pikseluj Admin",body),status,{"Content-Type":"text/html; charset=utf-8","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"})}
-export default {async fetch(req,env) {
+// Daily cleanup: keep at most 365 calendar days including today in live tables.
+async function pruneStats(env){
+  if(!env.DB)throw new Error("Missing DB binding");
+  const cutoff=shift(day(),-364);
+  await env.DB.prepare(TRAFFIC_TABLE).run();
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM daily_counts WHERE day < ?").bind(cutoff),
+    env.DB.prepare("DELETE FROM daily_link_counts WHERE day < ?").bind(cutoff)
+  ]);
+}
+export default {async scheduled(controller,env,ctx){
+  await pruneStats(env);
+},async fetch(req,env) {
   const url=new URL(req.url);
   // Public sharing routes: count the actual HTTP request, without client-side tracking.
   // Never record IP, headers, query strings, cookies or unique identifiers in D1.
@@ -62,9 +74,11 @@ export default {async fetch(req,env) {
   if(env.ADMIN_PASSWORD.length<24) return response("Konfiguracja A2: sekret nie spełnia wymogu długości.",503);
   if(!await auth(req,env))return response("Pikseluj Admin — zaloguj się.",401,{"WWW-Authenticate":'Basic realm="Pikseluj Admin", charset="UTF-8"'});
   if(!env.DB)return html("<h1>Brak połączenia z bazą</h1><p>Dodaj binding DB w Cloudflare.</p>",503);
-  const days=[7,30,90].includes(Number(url.searchParams.get("days")))?Number(url.searchParams.get("days")):30;
+  const days=[7,30,90,365].includes(Number(url.searchParams.get("days")))?Number(url.searchParams.get("days")):30;
   const edition=["family","commercial","all"].includes(url.searchParams.get("edition"))?url.searchParams.get("edition"):"family";
   const end=day(),start=shift(end,1-days);
+  let cleanupFailed=false;
+  try {await pruneStats(env)}catch{cleanupFailed=true}
   let rows;
   try {rows=(await env.DB.prepare("SELECT day,event,SUM(count) AS count FROM daily_counts WHERE day BETWEEN ? AND ? AND (?='all' OR edition=?) GROUP BY day,event ORDER BY day").bind(start,end,edition,edition).all()).results}catch{return html("<h1>Baza niedostępna</h1><p>Sprawdź binding DB i tabelę daily_counts.</p>",503)}
   let basicReady=false, linkCount=0, qrCount=0;
@@ -89,5 +103,5 @@ export default {async fetch(req,env) {
   for(let i=0;i<days;i++){const d=shift(start,i),n=opens[d]||0;bars+='<div class="barrow"><span>'+esc(d.slice(8)+"."+d.slice(5,7))+'</span><div class="track"><div class="bar" style="width:'+Math.round(n/max*100)+'%"></div></div><b>'+n+'</b></div>'}
   const tiles=EVENTS.map(e=>'<article class="tile"><div class="muted">'+LABELS[e]+'</div><div class="value">'+totals[e].toLocaleString("pl-PL")+'</div></article>').join("");
   const opt=(value,label,selected)=>'<option value="'+value+'"'+(value===selected?' selected':'')+'>'+label+'</option>';
-  return html('<header><div class="muted">PRYWATNY PANEL • PIKSELUJ</div><h1>Statystyki aplikacji</h1><div>'+start+' — '+end+' · czas polski</div></header><form><label>Wersja<select name="edition">'+opt("family","Rodzinna",edition)+opt("commercial","Komercyjna",edition)+opt("all","Obie",edition)+'</select></label><label>Okres<select name="days">'+[7,30,90].map(d=>opt(d,d+" dni",days)).join("")+'</select></label><button>Odśwież</button></form>'+basicSection+'<h2>Szczegółowe statystyki za zgodą rodzica</h2><div class="grid">'+tiles+'</div><h2>Otwarcia w czasie (za zgodą)</h2><section class="panel chart">'+bars+'</section><footer>To liczniki zdarzeń, nie liczba unikalnych osób. Wykryte instalacje są niepełne. Uruchomienia offline nie są liczone. Nie zapisujemy identyfikatorów, imion, zdjęć ani adresów IP w tabeli statystyk. Dane od momentu aktywacji pomiaru.</footer>');
+  return html('<header><div class="muted">PRYWATNY PANEL • PIKSELUJ</div><h1>Statystyki aplikacji</h1><div>'+start+' — '+end+' · czas polski</div></header><form><label>Wersja<select name="edition">'+opt("family","Rodzinna",edition)+opt("commercial","Komercyjna",edition)+opt("all","Obie",edition)+'</select></label><label>Okres<select name="days">'+[7,30,90,365].map(d=>opt(d,d===365?"12 miesięcy":d+" dni",days)).join("")+'</select></label><button>Odśwież</button></form>'+(cleanupFailed?'<p role="alert">Nie udało się usunąć starszych statystyk. Sprawdź bazę danych.</p>':'')+basicSection+'<h2>Szczegółowe statystyki za zgodą rodzica</h2><div class="grid">'+tiles+'</div><h2>Otwarcia w czasie (za zgodą)</h2><section class="panel chart">'+bars+'</section><footer>To liczniki zdarzeń, nie liczba unikalnych osób. Wykryte instalacje są niepełne. Uruchomienia offline nie są liczone. Nie zapisujemy identyfikatorów, imion, zdjęć ani adresów IP w tabeli statystyk. Dane od momentu aktywacji pomiaru. Limit bieżącej bazy: 365 dni; kopie odtworzeniowe D1 mogą zachować usunięte rekordy przez okres Time Travel.</footer>');
 }};
