@@ -2701,11 +2701,12 @@ body.map-adventure-page #piksel-music-control,body.games-adventure-page #piksel-
 #piksel-music-panel .music-selected{visibility:hidden;text-align:center}
 #piksel-music-panel button[aria-pressed=true] .music-selected{visibility:visible}
 @media(orientation:landscape) and (max-height:480px){#piksel-music-panel{gap:7px;padding:8px}#piksel-music-panel .music-track-picker{gap:4px;padding-top:5px}#piksel-music-panel .music-track-picker button{min-height:32px}}
-#piksel-stats-settings{display:grid;place-items:center;position:fixed;left:max(7px,env(safe-area-inset-left));top:max(7px,env(safe-area-inset-top));z-index:500;width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:12px;background:transparent;color:#623c21;cursor:pointer}
-#piksel-stats-settings::before{content:"";position:absolute;inset:0 auto auto 0;width:35px;height:35px;border:2px solid #edcd7c;border-radius:12px;background:linear-gradient(#fff0bd,#d7a24f);box-shadow:0 2px #82501f}
-#piksel-stats-settings svg{position:absolute;left:7px;top:7px;width:21px;height:21px}
-body:has(#gallery[hidden],#gallery.adventure-explore) #piksel-stats-settings{display:none!important}
-@media print{#piksel-music-control,#piksel-stats-settings{display:none!important}}
+#piksel-coffee-settings,#piksel-stats-settings{display:grid;place-items:center;position:fixed;left:max(7px,env(safe-area-inset-left));top:max(7px,env(safe-area-inset-top));z-index:500;width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:12px;background:transparent;color:#623c21;cursor:pointer}
+#piksel-stats-settings{left:calc(max(7px,env(safe-area-inset-left)) + 44px)}
+#piksel-coffee-settings::before,#piksel-stats-settings::before{content:"";position:absolute;inset:0 auto auto 0;width:35px;height:35px;border:2px solid #edcd7c;border-radius:12px;background:linear-gradient(#fff0bd,#d7a24f);box-shadow:0 2px #82501f}
+#piksel-coffee-settings svg,#piksel-stats-settings svg{position:absolute;left:7px;top:7px;width:21px;height:21px}
+body:has(#gallery[hidden],#gallery.adventure-explore) :is(#piksel-coffee-settings,#piksel-stats-settings){display:none!important}
+@media print{#piksel-music-control,#piksel-coffee-settings,#piksel-stats-settings{display:none!important}}
 </style>
 </head>
 <body>
@@ -2723,6 +2724,9 @@ body:has(#gallery[hidden],#gallery.adventure-explore) #piksel-stats-settings{dis
     <span class="topnote"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="m8 1 2 4.5 5 .7-3.6 3.5.9 5L8 12.3l-4.3 2.4.8-5L1 6.2l5-.7z"/></svg>Pikselowa przygoda</span>
   </div>
 </header>
+<button id="piksel-coffee-settings" type="button" aria-label="Wsparcie twórcy — dla dorosłych" aria-haspopup="dialog" aria-controls="piksel-coffee-dialog" title="Postaw twórcy kawę — dla dorosłych" hidden>
+  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Zm13 1h2a3 3 0 0 1 0 6h-2M3 22h17M8 3v3m4-3v3"/></svg>
+</button>
 <button id="piksel-stats-settings" type="button" aria-label="Strefa rodzica" aria-haspopup="dialog" aria-controls="piksel-stats-dialog" title="Strefa rodzica" hidden>
   <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4 2.7 7.5 7.5 9.5 4.8-2 7.5-5.5 7.5-9.5V6L12 3Z"/><circle cx="12" cy="10" r="2"/><path d="M8.8 15.6c.4-1.6 1.5-2.5 3.2-2.5s2.8.9 3.2 2.5"/></svg>
 </button>
@@ -3312,13 +3316,17 @@ body:has(#gallery[hidden],#gallery.adventure-explore) #piksel-stats-settings{dis
     <button id="piksel-stats-disable" type="button" class="action">Nie zgadzam się / wyłącz statystyki</button>
   </div>
   </section>
-  <section aria-labelledby="piksel-coffee-title" style="margin-top:16px;padding:14px;border:2px solid #d5a047;border-radius:14px;background:#183e30;color:#fff7df;text-align:center">
+  <p id="piksel-stats-unavailable" hidden>Statystyki są niedostępne w tej wersji aplikacji. Nie są tutaj wysyłane.</p>
+  <button id="piksel-stats-close" type="button" class="action" style="display:block;width:100%;margin-top:14px">Zamknij</button>
+</dialog>
+<dialog id="piksel-coffee-dialog" aria-labelledby="piksel-coffee-title" style="width:min(380px,92vw);max-height:85dvh;overflow:auto;border:2px solid #d5a047;border-radius:18px;padding:18px;background:#183e30;color:#fff7df">
+  <section aria-labelledby="piksel-coffee-title" style="text-align:center">
     <h3 id="piksel-coffee-title" style="font:800 1.05rem DynaPuff,system-ui,sans-serif;margin:0 0 8px">☕ Postaw twórcy kawę</h3>
-    <p style="font-size:.9rem;margin:0 0 12px">Podoba Ci się Pikseluj? Możesz wesprzeć dalszy rozwój aplikacji, stawiając jej twórcy wirtualną kawę.</p>
-    <a id="piksel-buycoffee-link" href="https://buycoffee.to/artystaakrobata" target="_blank" rel="noopener noreferrer" style="display:block;padding:11px 12px;border:2px solid #edcd7c;border-radius:12px;background:linear-gradient(#fff0bd,#d7a24f);color:#623c21;font-weight:800;text-decoration:none;box-shadow:0 2px #82501f">☕ Postaw kawę <span aria-hidden="true">↗</span></a>
+    <p style="font-size:.9rem;margin:0 0 12px">Dla rodziców i opiekunów: jeśli Pikseluj podoba się Twojemu dziecku, możesz dobrowolnie wesprzeć rozwój aplikacji.</p>
+    <a id="piksel-buycoffee-link" href="https://buycoffee.to/artystaakrobata" target="_blank" rel="noopener noreferrer" style="display:block;padding:11px 12px;border:2px solid #edcd7c;border-radius:12px;background:linear-gradient(#fff0bd,#d7a24f);color:#623c21;font-weight:800;text-decoration:none;box-shadow:0 2px #82501f">Jestem osobą dorosłą — postaw kawę <span aria-hidden="true">↗</span></a>
     <p style="font-size:.8rem;margin:10px 0 0">Dobrowolne wsparcie dla dorosłych. Dziękuję! ❤️</p>
   </section>
-  <button id="piksel-stats-close" type="button" class="action" style="display:block;width:100%;margin-top:14px">Zamknij</button>
+  <button id="piksel-coffee-close" type="button" autofocus style="display:block;width:100%;margin-top:14px;padding:9px;border:1px solid #edcd7c;border-radius:10px;background:transparent;color:#fff7df;font-weight:700">Zamknij</button>
 </dialog>
 <script src="./admin/telemetry.js?v=1" data-endpoint="https://pikseluj-admin.kael87-ak.workers.dev/event"></script>
 <script>
@@ -3326,12 +3334,18 @@ body:has(#gallery[hidden],#gallery.adventure-explore) #piksel-stats-settings{dis
   const key='pikseluj:parent-stats-consent:v1';
   const byId=id=>document.getElementById(id);
   const settings=byId('piksel-stats-settings'), dialog=byId('piksel-stats-dialog'), state=byId('piksel-stats-state');
-  // The parent panel works everywhere; telemetry remains restricted to its configured origin.
+  // Separate support dialog; no payment links open without a deliberate action.
+  const coffeeButton=byId('piksel-coffee-settings'), coffeeDialog=byId('piksel-coffee-dialog');
+  coffeeButton.hidden=false;
+  coffeeButton.addEventListener('click',()=>coffeeDialog.showModal());
+  byId('piksel-coffee-close').addEventListener('click',()=>coffeeDialog.close());
+  // Telemetry remains restricted to its configured origin.
   settings.hidden=false;
   settings.addEventListener('click',()=>dialog.showModal());
   byId('piksel-stats-close').addEventListener('click',()=>dialog.close());
   if(location.origin!=='https://artystaakrobata.github.io'||!window.PikselujStats){
     byId('piksel-stats-consent').hidden=true;
+    byId('piksel-stats-unavailable').hidden=false;
     return;
   }
   let allowed=false;
