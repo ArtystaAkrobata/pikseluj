@@ -3300,7 +3300,9 @@ body:has(#gallery[hidden],#gallery.adventure-explore) #piksel-stats-settings{dis
 </dialog>
 <div id="print-pages" aria-hidden="true"></div>
 <dialog id="piksel-stats-dialog" aria-labelledby="piksel-stats-title" style="width:min(420px,92vw);max-height:85dvh;overflow:auto;border:1px solid #d5e0d7;border-radius:18px;padding:20px;background:#fff;color:#173b2c">
-  <h2 id="piksel-stats-title" style="font-size:1.2rem;margin:0 0 10px">Strefa rodzica</h2>
+  <h2 id="piksel-stats-title" style="font:800 1.25rem DynaPuff,system-ui,sans-serif;margin:0 0 12px">Strefa rodzica</h2>
+  <section id="piksel-stats-consent" aria-labelledby="piksel-stats-consent-title">
+  <h3 id="piksel-stats-consent-title" style="font-size:1rem;margin:0 0 8px">Prywatność i zgody</h3>
   <p>Możesz dobrowolnie pomóc twórcy Pikseluj, włączając zbiorcze statystyki korzystania z aplikacji.</p>
   <p>Liczymy otwarcia, wykryte instalacje, użycie funkcji i oznaczenia rysunków jako ukończone. Nie przesyłamy imion, zdjęć, nazw rysunków ani identyfikatorów urządzeń. Dostawca infrastruktury Cloudflare przetwarza dane techniczne potrzebne do obsługi połączenia.</p>
   <p>Wybór zapisuje się na tym urządzeniu. Granie nie wymaga zgody, a ustawienie można zmienić w każdej chwili tutaj. Wcześniejsze zbiorcze liczniki nie są przypisane do osoby.</p>
@@ -3308,27 +3310,38 @@ body:has(#gallery[hidden],#gallery.adventure-explore) #piksel-stats-settings{dis
   <div style="display:grid;gap:8px">
     <button id="piksel-stats-enable" type="button" class="action">Jestem rodzicem/opiekunem — włącz statystyki</button>
     <button id="piksel-stats-disable" type="button" class="action">Nie zgadzam się / wyłącz statystyki</button>
-    <button id="piksel-stats-close" type="button" class="action">Zamknij</button>
   </div>
+  </section>
+  <section aria-labelledby="piksel-coffee-title" style="margin-top:16px;padding:14px;border:2px solid #d5a047;border-radius:14px;background:#183e30;color:#fff7df;text-align:center">
+    <h3 id="piksel-coffee-title" style="font:800 1.05rem DynaPuff,system-ui,sans-serif;margin:0 0 8px">☕ Postaw twórcy kawę</h3>
+    <p style="font-size:.9rem;margin:0 0 12px">Podoba Ci się Pikseluj? Możesz wesprzeć dalszy rozwój aplikacji, stawiając jej twórcy wirtualną kawę.</p>
+    <a id="piksel-buycoffee-link" href="https://buycoffee.to/artystaakrobata" target="_blank" rel="noopener noreferrer" style="display:block;padding:11px 12px;border:2px solid #edcd7c;border-radius:12px;background:linear-gradient(#fff0bd,#d7a24f);color:#623c21;font-weight:800;text-decoration:none;box-shadow:0 2px #82501f">☕ Postaw kawę <span aria-hidden="true">↗</span></a>
+    <p style="font-size:.8rem;margin:10px 0 0">Dobrowolne wsparcie dla dorosłych. Dziękuję! ❤️</p>
+  </section>
+  <button id="piksel-stats-close" type="button" class="action" style="display:block;width:100%;margin-top:14px">Zamknij</button>
 </dialog>
 <script src="./admin/telemetry.js?v=1" data-endpoint="https://pikseluj-admin.kael87-ak.workers.dev/event"></script>
 <script>
 (() => {
-  // Only the family GitHub Pages edition is enabled until other origins are configured.
-  if(location.origin!=='https://artystaakrobata.github.io'||!window.PikselujStats)return;
   const key='pikseluj:parent-stats-consent:v1';
   const byId=id=>document.getElementById(id);
   const settings=byId('piksel-stats-settings'), dialog=byId('piksel-stats-dialog'), state=byId('piksel-stats-state');
+  // The parent panel works everywhere; telemetry remains restricted to its configured origin.
+  settings.hidden=false;
+  settings.addEventListener('click',()=>dialog.showModal());
+  byId('piksel-stats-close').addEventListener('click',()=>dialog.close());
+  if(location.origin!=='https://artystaakrobata.github.io'||!window.PikselujStats){
+    byId('piksel-stats-consent').hidden=true;
+    return;
+  }
   let allowed=false;
   try {allowed=localStorage.getItem(key)==='yes'}catch{}
   const refresh=()=>{state.textContent=allowed?'Statystyki są włączone.':'Statystyki są wyłączone.';byId('piksel-stats-enable').disabled=allowed;};
   const apply=(value)=>{allowed=value;if(value)window.PikselujStats.enable();else window.PikselujStats.disable();refresh();};
   const choose=(value)=>{try{localStorage.setItem(key,value?'yes':'no')}catch{}apply(value);dialog.close();};
-  settings.hidden=false;
-  settings.addEventListener('click',()=>{refresh();dialog.showModal()});
+  settings.addEventListener('click',refresh);
   byId('piksel-stats-enable').addEventListener('click',()=>choose(true));
   byId('piksel-stats-disable').addEventListener('click',()=>choose(false));
-  byId('piksel-stats-close').addEventListener('click',()=>dialog.close());
   window.addEventListener('storage',e=>{if(e.key===key||e.key===null)apply(e.key===key&&e.newValue==='yes')});
   apply(allowed);
 })();
