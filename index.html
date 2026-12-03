@@ -3904,6 +3904,21 @@ Object.assign(colors,{
  '\uEA51':['#d70b3d','czerwony']
 });
 
+// Paleta rodzinnego wzoru Królewna.
+Object.assign(colors,{
+ '\uEA60':['#fffbc1','jasnokremowy'],
+ '\uEA61':['#b0df78','jasnozielony'],
+ '\uEA62':['#ffdf17','żółty'],
+ '\uEA63':['#ffa261','brzoskwiniowy'],
+ '\uEA64':['#ffffff','biały'],
+ '\uEA65':['#c40070','ciemnoróżowy'],
+ '\uEA66':['#ff145f','malinowy'],
+ '\uEA67':['#8524ef','fioletowy'],
+ '\uEA68':['#161119','czarny'],
+ '\uEA69':['#fa689b','różowy'],
+ '\uEA6A':['#390654','ciemnofioletowy']
+});
+
 const patterns = [
   { id:"piksel-kotek", name:"Kotek", group:"zwierzaki", bg:"#fef3e7", revision:7, credit:"Wzór z przesłanej grafiki (licencja niezweryfikowana)", art:`
     ..............
@@ -5842,6 +5857,27 @@ const patterns = [
     .............
     .............
   ` },
+  { id:"krolewna", name:"Królewna", group:"postacie", bg:"#e0e4e9", paperBg:"#e0e4e9", revision:1, credit:"Wzór z przesłanej grafiki (licencja niezweryfikowana; wersja rodzinna)", art:`
+    ................
+    ..............
+    ............
+    ..........
+    ......
+    ......
+    ......
+    ..
+    
+    ..
+    ......
+    ......
+    ........
+    ...........
+    ............
+    ...............
+    ..................
+    ..................
+    ..................
+  ` },
 ].map(readPattern);
 
 // Finał kampanii ma własny identyfikator, ale dokładnie ten sam oryginalny wzór co króliczek ekspert.
@@ -5906,7 +5942,7 @@ function sprite(pattern,{paper = false} = {}) {
     blank.setAttribute('y','-1');
     blank.setAttribute('width',width + 2);
     blank.setAttribute('height',height + 2);
-    blank.setAttribute('fill','#fff');
+    blank.setAttribute('fill',pattern.paperBg || '#fff');
     svg.append(blank);
   }
   for (const color of pattern.used) {
@@ -6378,6 +6414,7 @@ function openPattern(pattern) {
       const cell = el('span','cell' + (color === '.' ? ' blank' : '') + (x === 0 ? ' first' : '') + ((x + 1) % 5 === 0 ? ' fifth' : ''));
       cell.setAttribute('aria-hidden','true');
       if (color !== '.') cell.style.setProperty('--pixel',colors[color][0]);
+      else if (pattern.paperBg) cell.style.setProperty('--pixel',pattern.paperBg);
       button.append(cell);
     });
     button.addEventListener('click',() => showRow(y));
