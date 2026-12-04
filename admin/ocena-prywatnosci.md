@@ -19,6 +19,9 @@ Cloudflare DPA jest według dostawcy włączona do standardowej umowy samoobsłu
 
 Wniosek: warunkowo można rozważyć uzasadniony interes dla obsługi pomiaru, jeśli dotyczy danych osobowych, przy utrzymaniu opisanych zabezpieczeń. Administrator potwierdza fakty i wynik oceny przed publicznym uruchomieniem; w razie wątpliwości utrzymuje BASIC_TRAFFIC_ENABLED=no. Włączenie przez ustawienie yes w Cloudflare po weryfikacji. Nie traktować tego pliku jako certyfikatu zgodności.
 
+## 6. Decyzja administratora – 2026-12-04
+Administrator zaakceptował przedstawioną ocenę prywatności w rozmowie z asystentem (odpowiedź: „Akceptuje”). Akceptacja dotyczy ograniczonego pomiaru żądań stron wejściowych wersji rodzinnej w opisanym zakresie. Nie stanowi niezależnego potwierdzenia indywidualnych warunków konta Cloudflare, transferów ani pełnej zgodności prawnej. Warunki i zabezpieczenia z pkt 3–5 pozostają obowiązujące. Aktywacja wymaga zmiany BASIC_TRAFFIC_ENABLED na yes po potwierdzeniu warunków konta przez administratora.
+
 ## Źródła
 - RODO, art. 5, 6, 12–13, 21, 25, 28, 35, rozdział V: https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=PL
 - PKE art. 399: https://lexlege.pb.pl/prawo-komunikacji-elektronicznej/art-399
